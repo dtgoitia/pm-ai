@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Deprecate an item, link its replacement, and review the items it was blocking.
+"""Deprecate a ticket, link its replacement, and review the tickets it was blocking.
 
-  check <ID>               print the item, its replacements and its open
+  check <ID>               print the ticket, its replacements and its open
                            dependents as JSON
   deprecate <ID> [--superseded-by X]
                            set `status: deprecated` and `deprecated: <now>`;
-                           with X, write `superseded_by: [X]` on the item and
+                           with X, write `superseded_by: [X]` on the ticket and
                            `supersedes: [ID]` on X; then re-derive `ready` /
-                           `ready-but-blocked` for the item's open dependents
+                           `ready-but-blocked` for the ticket's open dependents
                            and list them for review
   relink <DEP> <ID> <X>    move DEP's blocker from ID to X, on every side
   unlink <DEP> <ID>        drop DEP's blocker ID, on both sides
@@ -28,7 +28,7 @@ from pathlib import Path
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_graph import Graph  # noqa: E402
-from pm_items import Item, load_items, parse_frontmatter, set_field  # noqa: E402
+from pm_tickets import Ticket, load_tickets, parse_frontmatter, set_field  # noqa: E402
 from sync_ready_status import BLOCKED, CLOSED, READY  # noqa: E402
 
 LIST_ENTRY_RE = re.compile(r"^\s*-\s")
@@ -65,14 +65,14 @@ def set_list(path: Path, key: str, values: list[str]) -> None:
     path.write_text("".join(lines), encoding="utf-8")
 
 
-def edit_list(item: Item, key: str, add: str | None = None, remove: str | None = None) -> None:
-    current = parse_frontmatter(item.path.read_text(encoding="utf-8")).get(key)
+def edit_list(ticket: Ticket, key: str, add: str | None = None, remove: str | None = None) -> None:
+    current = parse_frontmatter(ticket.path.read_text(encoding="utf-8")).get(key)
     values = set(current) if isinstance(current, list) else set()
     if remove:
         values.discard(remove)
     if add:
         values.add(add)
-    set_list(item.path, key, sorted(values))
+    set_list(ticket.path, key, sorted(values))
 
 
 class Product:
@@ -81,46 +81,46 @@ class Product:
         self.reload()
 
     def reload(self) -> None:
-        self.items = load_items(self.product_dir)
-        self.graph = Graph(self.items)
-        self.all_by_id: dict[str, list[Item]] = defaultdict(list)
-        for item in self.items:
-            if item.id:
-                self.all_by_id[item.id].append(item)
+        self.tickets = load_tickets(self.product_dir)
+        self.graph = Graph(self.tickets)
+        self.all_by_id: dict[str, list[Ticket]] = defaultdict(list)
+        for ticket in self.tickets:
+            if ticket.id:
+                self.all_by_id[ticket.id].append(ticket)
 
-    def find(self, item_id: str) -> Item:
-        matches = self.all_by_id.get(item_id, [])
+    def find(self, ticket_id: str) -> Ticket:
+        matches = self.all_by_id.get(ticket_id, [])
         if not matches:
-            raise Refused(f"{item_id} not found", code=2)
+            raise Refused(f"{ticket_id} not found", code=2)
         if len(matches) > 1:
-            raise Refused(f"{item_id} is used by more than one file; run /pm-lint first", code=2)
+            raise Refused(f"{ticket_id} is used by more than one file; run /pm-lint first", code=2)
         return matches[0]
 
     def edges(self, forward: str, backward: str) -> dict[str, set[str]]:
         """`A forward B` edges, merged from `forward` on A and `backward` on B."""
         edges: dict[str, set[str]] = defaultdict(set)
-        for item in self.items:
-            if item.id:
-                edges[item.id].update(item.relations[forward])
-                for other in item.relations[backward]:
-                    edges[other].add(item.id)
+        for ticket in self.tickets:
+            if ticket.id:
+                edges[ticket.id].update(ticket.relations[forward])
+                for other in ticket.relations[backward]:
+                    edges[other].add(ticket.id)
         return edges
 
-    def open_dependents(self, item_id: str) -> list[Item]:
-        dependents = sorted(self.graph.dependents[item_id])
+    def open_dependents(self, ticket_id: str) -> list[Ticket]:
+        dependents = sorted(self.graph.dependents[ticket_id])
         return [self.graph.by_id[d] for d in dependents
                 if d in self.graph.by_id and self.graph.by_id[d].status not in CLOSED]
 
-    def rederive(self, item: Item) -> str:
-        """Re-derive `ready` / `ready-but-blocked` for `item` and describe it for review."""
-        if item.status in (READY, BLOCKED):
-            status = BLOCKED if self.graph.open_blockers(item.id) else READY
-            if status != item.status:
-                set_field(item.path, "status", status)
-                line = f"dependent: {item.id} {item.status} -> {status} ({item.path})"
-                item.status = status
+    def rederive(self, ticket: Ticket) -> str:
+        """Re-derive `ready` / `ready-but-blocked` for `ticket` and describe it for review."""
+        if ticket.status in (READY, BLOCKED):
+            status = BLOCKED if self.graph.open_blockers(ticket.id) else READY
+            if status != ticket.status:
+                set_field(ticket.path, "status", status)
+                line = f"dependent: {ticket.id} {ticket.status} -> {status} ({ticket.path})"
+                ticket.status = status
                 return line
-        return f"dependent: {item.id} (status: {item.status}) ({item.path})"
+        return f"dependent: {ticket.id} (status: {ticket.status}) ({ticket.path})"
 
 
 def path_between(edges: dict[str, set[str]], start: str, goal: str) -> list[str] | None:
@@ -149,50 +149,50 @@ def refuse_cycle(edges: dict[str, set[str]], source: str, target: str, verb: str
         raise Refused(f"{source} {verb} {target} would create a cycle: {cycle}")
 
 
-def check(product: Product, item_id: str) -> None:
-    item = product.find(item_id)
+def check(product: Product, ticket_id: str) -> None:
+    ticket = product.find(ticket_id)
     supersession = product.edges("superseded_by", "supersedes")
     print(json.dumps({
-        "id": item.id,
-        "title": item.title,
-        "type": item.type,
-        "status": item.status,
-        "path": str(item.path),
-        "superseded_by": sorted(supersession[item_id]),
+        "id": ticket.id,
+        "title": ticket.title,
+        "type": ticket.type,
+        "status": ticket.status,
+        "path": str(ticket.path),
+        "superseded_by": sorted(supersession[ticket_id]),
         "dependents": [{"id": d.id, "title": d.title, "type": d.type, "status": d.status, "path": str(d.path)}
-                       for d in product.open_dependents(item_id)],
+                       for d in product.open_dependents(ticket_id)],
     }, indent=2))
 
 
-def deprecate(product: Product, item_id: str, replacement_id: str | None, now: str) -> None:
-    item = product.find(item_id)
-    if item.status == "deprecated":
-        raise Refused(f"{item_id} is already deprecated")
+def deprecate(product: Product, ticket_id: str, replacement_id: str | None, now: str) -> None:
+    ticket = product.find(ticket_id)
+    if ticket.status == "deprecated":
+        raise Refused(f"{ticket_id} is already deprecated")
     replacement = None
     if replacement_id is not None:
-        if replacement_id == item_id:
-            raise Refused(f"{item_id} can't supersede itself")
+        if replacement_id == ticket_id:
+            raise Refused(f"{ticket_id} can't supersede itself")
         replacement = product.find(replacement_id)
         if replacement.status == "deprecated":
             raise Refused(f"replacement {replacement_id} is deprecated")
-        refuse_cycle(product.edges("supersedes", "superseded_by"), replacement_id, item_id, "supersedes")
+        refuse_cycle(product.edges("supersedes", "superseded_by"), replacement_id, ticket_id, "supersedes")
 
-    fields = parse_frontmatter(item.path.read_text(encoding="utf-8"))
+    fields = parse_frontmatter(ticket.path.read_text(encoding="utf-8"))
     after = next((key for key in ("completed", "created") if key in fields), "status")
-    set_field(item.path, "status", "deprecated")
-    set_field(item.path, "deprecated", now, after=after)
-    print(f"deprecated: {item_id} ({item.path})")
+    set_field(ticket.path, "status", "deprecated")
+    set_field(ticket.path, "deprecated", now, after=after)
+    print(f"deprecated: {ticket_id} ({ticket.path})")
     if replacement is not None:
-        edit_list(item, "superseded_by", add=replacement_id)
-        edit_list(replacement, "supersedes", add=item_id)
+        edit_list(ticket, "superseded_by", add=replacement_id)
+        edit_list(replacement, "supersedes", add=ticket_id)
         print(f"superseded by: {replacement_id} ({replacement.path})")
 
     product.reload()
-    for dependent in product.open_dependents(item_id):
+    for dependent in product.open_dependents(ticket_id):
         print(product.rederive(dependent))
 
 
-def unlink_blocker(product: Product, dependent: Item, blocker: Item) -> None:
+def unlink_blocker(product: Product, dependent: Ticket, blocker: Ticket) -> None:
     edit_list(dependent, "blocked_by", remove=blocker.id)
     edit_list(blocker, "blocks", remove=dependent.id)
 
@@ -237,13 +237,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--product-dir", default="product", help="product directory (default: ./product)")
     commands = parser.add_subparsers(dest="command", required=True)
-    cmd = commands.add_parser("check", help="print the item, its replacements and open dependents as JSON")
+    cmd = commands.add_parser("check", help="print the ticket, its replacements and open dependents as JSON")
     cmd.add_argument("id")
-    cmd = commands.add_parser("deprecate", help="mark the item as deprecated")
+    cmd = commands.add_parser("deprecate", help="mark the ticket as deprecated")
     cmd.add_argument("id")
-    cmd.add_argument("--superseded-by", help="ID of the item that replaces it")
+    cmd.add_argument("--superseded-by", help="ID of the ticket that replaces it")
     cmd.add_argument("--now", help="deprecation timestamp (default: current local time, ISO 8601)")
-    cmd = commands.add_parser("relink", help="move a dependent's blocker to another item")
+    cmd = commands.add_parser("relink", help="move a dependent's blocker to another ticket")
     cmd.add_argument("dependent")
     cmd.add_argument("old")
     cmd.add_argument("new")
@@ -253,8 +253,8 @@ def main() -> int:
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
 
     product = Product(product_dir)

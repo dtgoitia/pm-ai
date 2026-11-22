@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the shared `scripts/sync_ready_status.py` (switch items between ready and ready-but-blocked); same arguments.
+"""Run the shared `scripts/sync_ready_status.py` (switch tickets between ready and ready-but-blocked); same arguments.
 
 SKILL.md points here rather than at `<skill-base-dir>/../../scripts/`: the
 skill is installed as a symlink, and an agent that normalizes that path

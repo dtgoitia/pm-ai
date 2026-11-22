@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the shared `scripts/relate.py` (add or remove a relationship on both items); same arguments.
+"""Run the shared `scripts/relate.py` (add or remove a relationship on both tickets); same arguments.
 
 SKILL.md points here rather than at `<skill-base-dir>/../../scripts/`: the
 skill is installed as a symlink, and an agent that normalizes that path

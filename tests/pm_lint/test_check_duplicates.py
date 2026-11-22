@@ -1,9 +1,9 @@
 SCRIPT = "check_duplicates.py"
 
 
-def test_no_duplicates(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a")
-    write_item("F-0002-b.md", id="F-0002", title="b")
+def test_no_duplicates(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
+    write_ticket("F-0002-b.md", id="F-0002", title="b")
 
     result = run(SCRIPT)
 
@@ -12,18 +12,18 @@ def test_no_duplicates(write_item, run):
     assert result.stderr == ""
 
 
-def test_same_number_with_different_prefixes_is_not_a_duplicate(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a")
-    write_item("T-0001-b.md", id="T-0001", title="b")
-    write_item("Q-0001-c.md", id="Q-0001", title="c")
+def test_same_number_with_different_prefixes_is_not_a_duplicate(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
+    write_ticket("T-0001-b.md", id="T-0001", title="b")
+    write_ticket("Q-0001-c.md", id="Q-0001", title="c")
 
     assert run(SCRIPT).returncode == 0
 
 
-def test_duplicate_frontmatter_ids_are_reported_on_stderr(write_item, run):
-    a = write_item("F-0001-a.md", id="F-0001", title="a")
-    b = write_item("F-0001-b.md", id="F-0001", title="b")
-    write_item("F-0002-c.md", id="F-0002", title="c")
+def test_duplicate_frontmatter_ids_are_reported_on_stderr(write_ticket, run):
+    a = write_ticket("F-0001-a.md", id="F-0001", title="a")
+    b = write_ticket("F-0001-b.md", id="F-0001", title="b")
+    write_ticket("F-0002-c.md", id="F-0002", title="c")
 
     result = run(SCRIPT)
 
@@ -34,10 +34,10 @@ def test_duplicate_frontmatter_ids_are_reported_on_stderr(write_item, run):
     assert result.stdout == ""
 
 
-def test_duplicate_detected_across_differently_named_files(write_item, run):
+def test_duplicate_detected_across_differently_named_files(write_ticket, run):
     # The frontmatter ID is what counts, not the file name.
-    write_item("F-0001-a.md", id="F-0001", title="a")
-    write_item("F-0009-b.md", id="F-0001", title="b")
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
+    write_ticket("F-0009-b.md", id="F-0001", title="b")
 
     result = run(SCRIPT)
 
@@ -45,9 +45,9 @@ def test_duplicate_detected_across_differently_named_files(write_item, run):
     assert "duplicate ID F-0001" in result.stderr
 
 
-def test_file_name_id_is_used_when_frontmatter_has_no_id(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a")
-    write_item("F-0001-b.md", text="no frontmatter here\n")
+def test_file_name_id_is_used_when_frontmatter_has_no_id(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
+    write_ticket("F-0001-b.md", text="no frontmatter here\n")
 
     result = run(SCRIPT)
 
@@ -55,20 +55,20 @@ def test_file_name_id_is_used_when_frontmatter_has_no_id(write_item, run):
     assert "duplicate ID F-0001" in result.stderr
 
 
-def test_files_without_any_id_are_ignored(write_item, run):
-    write_item("notes.md", text="just notes\n")
-    write_item("other.md", text="more notes\n")
+def test_files_without_any_id_are_ignored(write_ticket, run):
+    write_ticket("notes.md", text="just notes\n")
+    write_ticket("other.md", text="more notes\n")
 
     assert run(SCRIPT).returncode == 0
 
 
-def test_missing_items_directory(tmp_path, run, product):
-    (product / "items").rmdir()
+def test_missing_tickets_directory(tmp_path, run, product):
+    (product / "tickets").rmdir()
 
     result = run(SCRIPT)
 
     assert result.returncode == 2
-    assert "items directory not found" in result.stderr
+    assert "tickets directory not found" in result.stderr
 
 
 # --- decisions -------------------------------------------------------------------

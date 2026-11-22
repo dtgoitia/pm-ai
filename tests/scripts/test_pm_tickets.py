@@ -1,5 +1,5 @@
 import pytest
-from pm_items import parse_frontmatter
+from pm_tickets import parse_frontmatter
 
 
 @pytest.mark.parametrize(
@@ -27,9 +27,9 @@ FM = "---\nid: F-0001\ncreated: 2026-01-01T00:00:00+00:00\nstatus: ready\n---\n\
 
 
 def test_set_field_replaces_existing_value(tmp_path):
-    from pm_items import set_field
+    from pm_tickets import set_field
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text(FM)
 
     set_field(path, "status", "done")
@@ -38,9 +38,9 @@ def test_set_field_replaces_existing_value(tmp_path):
 
 
 def test_set_field_keeps_quotes_and_comment(tmp_path):
-    from pm_items import set_field
+    from pm_tickets import set_field
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text('---\nid: F-0001\nstatus: "ready"   # comment\n---\n')
 
     set_field(path, "status", "done")
@@ -49,9 +49,9 @@ def test_set_field_keeps_quotes_and_comment(tmp_path):
 
 
 def test_set_field_inserts_after_given_key(tmp_path):
-    from pm_items import set_field
+    from pm_tickets import set_field
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text(FM)
 
     set_field(path, "completed", "2026-02-02T00:00:00+00:00", after="created")
@@ -63,9 +63,9 @@ def test_set_field_inserts_after_given_key(tmp_path):
 
 
 def test_set_field_inserts_at_end_of_frontmatter_without_anchor(tmp_path):
-    from pm_items import set_field
+    from pm_tickets import set_field
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text(FM)
 
     set_field(path, "decision", "ADR-0001", after="missing")
@@ -74,9 +74,9 @@ def test_set_field_inserts_at_end_of_frontmatter_without_anchor(tmp_path):
 
 
 def test_set_field_never_touches_the_body(tmp_path):
-    from pm_items import set_field
+    from pm_tickets import set_field
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text("---\nid: F-0001\n---\n\nstatus: body text\n")
 
     set_field(path, "status", "done")
@@ -97,9 +97,9 @@ def test_set_field_never_touches_the_body(tmp_path):
     ],
 )
 def test_set_list_rewrites_any_list_syntax_inline(tmp_path, before, after):
-    from pm_items import set_list
+    from pm_tickets import set_list
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text(f"---\nid: F-0001\n{before}status: ready\n---\n\nblocks: body\n")
 
     set_list(path, "blocks", ["F-0002", "F-0003"])
@@ -108,9 +108,9 @@ def test_set_list_rewrites_any_list_syntax_inline(tmp_path, before, after):
 
 
 def test_set_list_writes_an_empty_list(tmp_path):
-    from pm_items import set_list
+    from pm_tickets import set_list
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text("---\nid: F-0001\nblocks: [F-0002]\n---\n")
 
     set_list(path, "blocks", [])
@@ -119,9 +119,9 @@ def test_set_list_writes_an_empty_list(tmp_path):
 
 
 def test_set_list_inserts_a_missing_field_at_the_end(tmp_path):
-    from pm_items import set_list
+    from pm_tickets import set_list
 
-    path = tmp_path / "item.md"
+    path = tmp_path / "ticket.md"
     path.write_text("---\nid: F-0001\n---\n")
 
     set_list(path, "related_to", ["Q-0001"])

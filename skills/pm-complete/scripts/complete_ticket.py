@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check an item before completing it, and mark it as done.
+"""Check a ticket before completing it, and mark it as done.
 
-  check <ID>     print the item and its open blockers as JSON
+  check <ID>     print the ticket and its open blockers as JSON
   complete <ID>  set `status: done` and `completed: <now>` (and `decision:`
                  for questions), then re-derive `ready` / `ready-but-blocked`
-                 for the item's direct dependents and report on each of them
+                 for the ticket's direct dependents and report on each of them
 
 Blockers and dependents come from both sides of a relationship: `blocked_by`
 on the dependent and `blocks` on the blocker. Only the frontmatter fields
@@ -21,7 +21,7 @@ from pathlib import Path
 
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from pm_items import Item, load_items, parse_frontmatter, set_field  # noqa: E402
+from pm_tickets import Ticket, load_tickets, parse_frontmatter, set_field  # noqa: E402
 from sync_ready_status import BLOCKED, CLOSED, READY, blockers_of  # noqa: E402
 
 DECISION_ID_RE = re.compile(r"(PDR|ADR)-\d{4,}")
@@ -34,35 +34,35 @@ class Refused(Exception):
 
 
 class Graph:
-    def __init__(self, items: list[Item]):
-        self.by_id: dict[str, list[Item]] = defaultdict(list)
-        for item in items:
-            if item.id:
-                self.by_id[item.id].append(item)
-        self.blockers = blockers_of(items)
+    def __init__(self, tickets: list[Ticket]):
+        self.by_id: dict[str, list[Ticket]] = defaultdict(list)
+        for ticket in tickets:
+            if ticket.id:
+                self.by_id[ticket.id].append(ticket)
+        self.blockers = blockers_of(tickets)
 
-    def find(self, item_id: str) -> Item:
-        matches = self.by_id.get(item_id, [])
+    def find(self, ticket_id: str) -> Ticket:
+        matches = self.by_id.get(ticket_id, [])
         if not matches:
-            raise Refused(f"{item_id} not found", code=2)
+            raise Refused(f"{ticket_id} not found", code=2)
         if len(matches) > 1:
-            raise Refused(f"{item_id} is used by more than one file; run /pm-lint first", code=2)
+            raise Refused(f"{ticket_id} is used by more than one file; run /pm-lint first", code=2)
         return matches[0]
 
-    def is_closed(self, item_id: str) -> bool:
+    def is_closed(self, ticket_id: str) -> bool:
         # Unknown IDs count as open; reporting them is /pm-lint's job.
-        statuses = {item.status for item in self.by_id.get(item_id, [])}
+        statuses = {ticket.status for ticket in self.by_id.get(ticket_id, [])}
         return bool(statuses) and statuses <= CLOSED
 
-    def open_blockers(self, item_id: str) -> list[str]:
-        return sorted(b for b in self.blockers[item_id] if not self.is_closed(b))
+    def open_blockers(self, ticket_id: str) -> list[str]:
+        return sorted(b for b in self.blockers[ticket_id] if not self.is_closed(b))
 
-    def dependents(self, item_id: str) -> list[str]:
-        return sorted(d for d, blockers in self.blockers.items() if item_id in blockers)
+    def dependents(self, ticket_id: str) -> list[str]:
+        return sorted(d for d, blockers in self.blockers.items() if ticket_id in blockers)
 
 
-def check(graph: Graph, item_id: str) -> None:
-    item = graph.find(item_id)
+def check(graph: Graph, ticket_id: str) -> None:
+    ticket = graph.find(ticket_id)
 
     def describe(blocker_id: str) -> dict[str, str | None]:
         found = graph.by_id.get(blocker_id)
@@ -70,12 +70,12 @@ def check(graph: Graph, item_id: str) -> None:
                 "status": found[0].status if found else None}
 
     print(json.dumps({
-        "id": item.id,
-        "title": item.title,
-        "type": item.type,
-        "status": item.status,
-        "path": str(item.path),
-        "open_blockers": [describe(b) for b in graph.open_blockers(item_id)],
+        "id": ticket.id,
+        "title": ticket.title,
+        "type": ticket.type,
+        "status": ticket.status,
+        "path": str(ticket.path),
+        "open_blockers": [describe(b) for b in graph.open_blockers(ticket_id)],
     }, indent=2))
 
 
@@ -90,30 +90,30 @@ def find_decision(product_dir: Path, decision_id: str) -> tuple[Path, dict]:
     raise Refused(f"decision {decision_id} not found in {product_dir / 'decisions'}")
 
 
-def complete(graph: Graph, product_dir: Path, item_id: str, decision: str | None, now: str) -> None:
-    item = graph.find(item_id)
-    if item.status in CLOSED:
-        raise Refused(f"{item_id} is already {item.status}")
+def complete(graph: Graph, product_dir: Path, ticket_id: str, decision: str | None, now: str) -> None:
+    ticket = graph.find(ticket_id)
+    if ticket.status in CLOSED:
+        raise Refused(f"{ticket_id} is already {ticket.status}")
     if decision is not None:
         if not DECISION_ID_RE.fullmatch(decision):
             raise Refused(f"invalid decision ID: {decision} (expected PDR-nnnn or ADR-nnnn)")
-        if item.type != "question":
+        if ticket.type != "question":
             raise Refused("--decision is only for questions")
         _, fm = find_decision(product_dir, decision)
-        if fm.get("question") != item_id:
-            raise Refused(f"{decision} has `question: {fm.get('question')}`, expected {item_id}")
-    elif item.type == "question":
-        raise Refused(f"{item_id} is a question: pass --decision <PDR-nnnn|ADR-nnnn>")
+        if fm.get("question") != ticket_id:
+            raise Refused(f"{decision} has `question: {fm.get('question')}`, expected {ticket_id}")
+    elif ticket.type == "question":
+        raise Refused(f"{ticket_id} is a question: pass --decision <PDR-nnnn|ADR-nnnn>")
 
-    has_created = "created" in parse_frontmatter(item.path.read_text(encoding="utf-8"))
-    set_field(item.path, "status", "done")
-    set_field(item.path, "completed", now, after="created" if has_created else "status")
+    has_created = "created" in parse_frontmatter(ticket.path.read_text(encoding="utf-8"))
+    set_field(ticket.path, "status", "done")
+    set_field(ticket.path, "completed", now, after="created" if has_created else "status")
     if decision is not None:
-        set_field(item.path, "decision", decision, after="completed")
-    item.status = "done"
-    print(f"completed: {item_id} ({item.path})")
+        set_field(ticket.path, "decision", decision, after="completed")
+    ticket.status = "done"
+    print(f"completed: {ticket_id} ({ticket.path})")
 
-    for dependent_id in graph.dependents(item_id):
+    for dependent_id in graph.dependents(ticket_id):
         for dependent in graph.by_id.get(dependent_id, []):
             if dependent.status in CLOSED:
                 continue
@@ -135,20 +135,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--product-dir", default="product", help="product directory (default: ./product)")
     commands = parser.add_subparsers(dest="command", required=True)
-    check_cmd = commands.add_parser("check", help="print the item and its open blockers as JSON")
+    check_cmd = commands.add_parser("check", help="print the ticket and its open blockers as JSON")
     check_cmd.add_argument("id")
-    complete_cmd = commands.add_parser("complete", help="mark the item as done and update its dependents")
+    complete_cmd = commands.add_parser("complete", help="mark the ticket as done and update its dependents")
     complete_cmd.add_argument("id")
     complete_cmd.add_argument("--decision", help="decision record (PDR-nnnn / ADR-nnnn); required for questions")
     complete_cmd.add_argument("--now", help="completion timestamp (default: current local time, ISO 8601)")
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
 
-    graph = Graph(load_items(product_dir))
+    graph = Graph(load_tickets(product_dir))
     try:
         if args.command == "check":
             check(graph, args.id)

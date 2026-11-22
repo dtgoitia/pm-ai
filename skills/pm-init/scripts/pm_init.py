@@ -3,7 +3,7 @@
 
 Creates, under TARGET_DIR (default: current directory):
     product/vision.md  -- copied from this skill's templates/vision.md
-    product/items/     -- empty directory for items
+    product/tickets/   -- empty directory for tickets
     product/decisions/pdrs/ -- empty directory for product decision records
     product/decisions/adrs/ -- empty directory for architecture decision records
 """
@@ -28,10 +28,10 @@ def main() -> int:
         return 1
 
     product = Path(args.target).resolve() / "product"
-    items = product / "items"
+    tickets = product / "tickets"
     vision = product / "vision.md"
 
-    for directory in (items, product / "decisions" / "pdrs", product / "decisions" / "adrs"):
+    for directory in (tickets, product / "decisions" / "pdrs", product / "decisions" / "adrs"):
         if directory.is_dir():
             print(f"exists:  {directory}/")
         else:

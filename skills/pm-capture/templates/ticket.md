@@ -19,6 +19,6 @@ superseded_by: []
 
 ## Open questions
 
-<!-- what keeps this item at "clarifying" -->
+<!-- what keeps this ticket at "clarifying" -->
 
 ## Notes / history

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check relationships between items for cycles and inconsistencies.
+"""Check relationships between tickets for cycles and inconsistencies.
 
 Reports on stderr (exit code 1 if anything is found):
-  - self-references: an item listing itself in any relationship field
-  - unknown IDs: references to items that don't exist
+  - self-references: a ticket listing itself in any relationship field
+  - unknown IDs: references to tickets that don't exist
   - out-of-sync pairs: `A blocked_by B` without `B blocks A` (and vice
     versa); same for `supersedes` / `superseded_by`
   - cycles in the blocking graph (A blocks B blocks ... blocks A) and in
@@ -20,9 +20,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from _items import RELATION_FIELDS, Item, load_items
+from _tickets import RELATION_FIELDS, Ticket, load_tickets
 
-# field -> (inverse field, graph name, True if the edge points away from this item)
+# field -> (inverse field, graph name, True if the edge points away from this ticket)
 DIRECTED = {
     "blocks": ("blocked_by", "blocking", True),
     "blocked_by": ("blocks", "blocking", False),
@@ -89,42 +89,42 @@ def main() -> int:
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
 
-    by_id: dict[str, list[Item]] = defaultdict(list)
-    for item in load_items(product_dir):
-        if item.id:
-            by_id[item.id].append(item)
+    by_id: dict[str, list[Ticket]] = defaultdict(list)
+    for ticket in load_tickets(product_dir):
+        if ticket.id:
+            by_id[ticket.id].append(ticket)
 
-    def refs(item_id: str, field: str) -> set[str]:
-        return {r for item in by_id[item_id] for r in item.relations[field]}
+    def refs(ticket_id: str, field: str) -> set[str]:
+        return {r for ticket in by_id[ticket_id] for r in ticket.relations[field]}
 
-    def where(item_id: str) -> str:
-        return ", ".join(str(item.path) for item in by_id[item_id])
+    def where(ticket_id: str) -> str:
+        return ", ".join(str(ticket.path) for ticket in by_id[ticket_id])
 
     problems: list[str] = []
     graphs: dict[str, dict[str, set[str]]] = {"blocking": defaultdict(set), "supersession": defaultdict(set)}
 
-    for item_id in sorted(by_id):
+    for ticket_id in sorted(by_id):
         for field in RELATION_FIELDS:
-            for ref in sorted(refs(item_id, field)):
-                if ref == item_id:
-                    problems.append(f"self-reference: {item_id} {field} itself ({where(item_id)})")
+            for ref in sorted(refs(ticket_id, field)):
+                if ref == ticket_id:
+                    problems.append(f"self-reference: {ticket_id} {field} itself ({where(ticket_id)})")
                     continue
                 if ref not in by_id:
-                    problems.append(f"unknown ID: {item_id} {field} {ref}, which doesn't exist ({where(item_id)})")
+                    problems.append(f"unknown ID: {ticket_id} {field} {ref}, which doesn't exist ({where(ticket_id)})")
                     continue
                 if field not in DIRECTED:
                     continue
                 inverse, graph, outgoing = DIRECTED[field]
-                src, dst = (item_id, ref) if outgoing else (ref, item_id)
+                src, dst = (ticket_id, ref) if outgoing else (ref, ticket_id)
                 graphs[graph][src].add(dst)
                 graphs[graph][dst]  # make sure every node is a key
-                if item_id not in refs(ref, inverse):
+                if ticket_id not in refs(ref, inverse):
                     problems.append(
-                        f"out of sync: {item_id} {field} {ref}, but {ref} doesn't list {item_id}"
+                        f"out of sync: {ticket_id} {field} {ref}, but {ref} doesn't list {ticket_id}"
                         f" in {inverse} ({where(ref)})"
                     )
 
@@ -132,7 +132,7 @@ def main() -> int:
         for cycle in find_cycles(edges):
             problems.append(f"{graph} cycle: {f' {VERB[graph]} '.join(cycle)}")
 
-    if any(len(items) > 1 for items in by_id.values()):
+    if any(len(tickets) > 1 for tickets in by_id.values()):
         print("warning: duplicate IDs found; resolve them first (check_duplicates.py) for reliable results",
               file=sys.stderr)
     for problem in problems:

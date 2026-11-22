@@ -21,17 +21,17 @@ def frontmatter(**fields: str | list[str]) -> str:
 
 @pytest.fixture
 def product(tmp_path: Path) -> Path:
-    """An empty product/ directory with an items/ subdirectory."""
-    (tmp_path / "product" / "items").mkdir(parents=True)
+    """An empty product/ directory with a tickets/ subdirectory."""
+    (tmp_path / "product" / "tickets").mkdir(parents=True)
     return tmp_path / "product"
 
 
 @pytest.fixture
-def write_item(product: Path) -> Callable[..., Path]:
-    """write_item(name, text=None, **fields): write product/items/<name>, from raw text or fields."""
+def write_ticket(product: Path) -> Callable[..., Path]:
+    """write_ticket(name, text=None, **fields): write product/tickets/<name>, from raw text or fields."""
 
     def write(name: str, text: str | None = None, **fields: str | list[str]) -> Path:
-        path = product / "items" / name
+        path = product / "tickets" / name
         path.write_text(text if text is not None else frontmatter(**fields), encoding="utf-8")
         return path
 
@@ -59,9 +59,9 @@ def write_decision(product):
 
 
 @pytest.fixture
-def item_names(product: Path) -> Callable[[], list[str]]:
-    """item_names(): sorted file names in product/items/."""
-    return lambda: sorted(p.name for p in (product / "items").iterdir())
+def ticket_names(product: Path) -> Callable[[], list[str]]:
+    """ticket_names(): sorted file names in product/tickets/."""
+    return lambda: sorted(p.name for p in (product / "tickets").iterdir())
 
 
 @pytest.fixture

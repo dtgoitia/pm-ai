@@ -1,5 +1,5 @@
 import pytest
-from _items import parse_frontmatter
+from _tickets import parse_frontmatter
 from check_relations import find_cycles
 
 SCRIPT = "check_relations.py"
@@ -54,12 +54,12 @@ def test_find_cycles(edges, cycles):
 # --- end-to-end ----------------------------------------------------------------
 
 
-def test_consistent_items_have_no_problems(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"], related_to=["Q-0001"],
+def test_consistent_tickets_have_no_problems(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"], related_to=["Q-0001"],
                superseded_by=["F-0003"])
-    write_item("F-0002-b.md", id="F-0002", title="b", blocked_by=["F-0001"])
-    write_item("F-0003-c.md", id="F-0003", title="c", supersedes=["F-0001"])
-    write_item("Q-0001-d.md", id="Q-0001", title="d", related_to=[], blocks=[])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", blocked_by=["F-0001"])
+    write_ticket("F-0003-c.md", id="F-0003", title="c", supersedes=["F-0001"])
+    write_ticket("Q-0001-d.md", id="Q-0001", title="d", related_to=[], blocks=[])
 
     result = run(SCRIPT)
 
@@ -69,8 +69,8 @@ def test_consistent_items_have_no_problems(write_item, run):
 
 
 @pytest.mark.parametrize("field", ["related_to", "blocks", "blocked_by", "supersedes", "superseded_by"])
-def test_self_reference(write_item, run, field):
-    path = write_item("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0001"]})
+def test_self_reference(write_ticket, run, field):
+    path = write_ticket("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0001"]})
 
     result = run(SCRIPT)
 
@@ -79,8 +79,8 @@ def test_self_reference(write_item, run, field):
 
 
 @pytest.mark.parametrize("field", ["related_to", "blocks", "blocked_by", "supersedes", "superseded_by"])
-def test_unknown_id(write_item, run, field):
-    path = write_item("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0099"]})
+def test_unknown_id(write_ticket, run, field):
+    path = write_ticket("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0099"]})
 
     result = run(SCRIPT)
 
@@ -97,9 +97,9 @@ def test_unknown_id(write_item, run, field):
         ("superseded_by", "supersedes"),
     ],
 )
-def test_out_of_sync_pair(write_item, run, field, inverse):
-    write_item("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0002"]})
-    other = write_item("F-0002-b.md", id="F-0002", title="b")
+def test_out_of_sync_pair(write_ticket, run, field, inverse):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", **{field: ["F-0002"]})
+    other = write_ticket("F-0002-b.md", id="F-0002", title="b")
 
     result = run(SCRIPT)
 
@@ -107,28 +107,28 @@ def test_out_of_sync_pair(write_item, run, field, inverse):
     assert problems(result) == [f"out of sync: F-0001 {field} F-0002, but F-0002 doesn't list F-0001 in {inverse} ({other})"]
 
 
-def test_inverse_in_the_wrong_field_is_out_of_sync(write_item, run):
+def test_inverse_in_the_wrong_field_is_out_of_sync(write_ticket, run):
     # F-0002 mentions F-0001, but in `related_to` rather than `blocked_by`.
-    write_item("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"])
-    write_item("F-0002-b.md", id="F-0002", title="b", related_to=["F-0001"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", related_to=["F-0001"])
 
     result = run(SCRIPT)
 
     assert any(p.startswith("out of sync: F-0001 blocks F-0002") for p in problems(result))
 
 
-def test_related_to_is_not_checked_for_symmetry_or_cycles(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a", related_to=["F-0002"])
-    write_item("F-0002-b.md", id="F-0002", title="b", related_to=["F-0001", "F-0003"])
-    write_item("F-0003-c.md", id="F-0003", title="c")
+def test_related_to_is_not_checked_for_symmetry_or_cycles(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", related_to=["F-0002"])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", related_to=["F-0001", "F-0003"])
+    write_ticket("F-0003-c.md", id="F-0003", title="c")
 
     assert run(SCRIPT).returncode == 0
 
 
-def test_blocking_cycle(write_item, run):
-    write_item("T-0001-a.md", id="T-0001", title="a", blocks=["T-0002"], blocked_by=["T-0003"])
-    write_item("T-0002-b.md", id="T-0002", title="b", blocks=["T-0003"], blocked_by=["T-0001"])
-    write_item("T-0003-c.md", id="T-0003", title="c", blocks=["T-0001"], blocked_by=["T-0002"])
+def test_blocking_cycle(write_ticket, run):
+    write_ticket("T-0001-a.md", id="T-0001", title="a", blocks=["T-0002"], blocked_by=["T-0003"])
+    write_ticket("T-0002-b.md", id="T-0002", title="b", blocks=["T-0003"], blocked_by=["T-0001"])
+    write_ticket("T-0003-c.md", id="T-0003", title="c", blocks=["T-0001"], blocked_by=["T-0002"])
 
     result = run(SCRIPT)
 
@@ -136,9 +136,9 @@ def test_blocking_cycle(write_item, run):
     assert problems(result) == ["blocking cycle: T-0001 blocks T-0002 blocks T-0003 blocks T-0001"]
 
 
-def test_supersession_cycle(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a", supersedes=["F-0002"], superseded_by=["F-0002"])
-    write_item("F-0002-b.md", id="F-0002", title="b", supersedes=["F-0001"], superseded_by=["F-0001"])
+def test_supersession_cycle(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", supersedes=["F-0002"], superseded_by=["F-0002"])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", supersedes=["F-0001"], superseded_by=["F-0001"])
 
     result = run(SCRIPT)
 
@@ -146,11 +146,11 @@ def test_supersession_cycle(write_item, run):
     assert problems(result) == ["supersession cycle: F-0001 supersedes F-0002 supersedes F-0001"]
 
 
-def test_cycle_found_from_one_sided_declarations(write_item, run):
+def test_cycle_found_from_one_sided_declarations(write_ticket, run):
     # Each link is declared on one side only, using both field directions.
-    write_item("T-0001-a.md", id="T-0001", title="a", blocks=["T-0002"])
-    write_item("T-0002-b.md", id="T-0002", title="b")
-    write_item("T-0003-c.md", id="T-0003", title="c", blocked_by=["T-0002"], blocks=["T-0001"])
+    write_ticket("T-0001-a.md", id="T-0001", title="a", blocks=["T-0002"])
+    write_ticket("T-0002-b.md", id="T-0002", title="b")
+    write_ticket("T-0003-c.md", id="T-0003", title="c", blocked_by=["T-0002"], blocks=["T-0001"])
 
     result = run(SCRIPT)
 
@@ -158,24 +158,24 @@ def test_cycle_found_from_one_sided_declarations(write_item, run):
     assert sum(p.startswith("out of sync:") for p in problems(result)) == 3
 
 
-def test_blocking_and_supersession_graphs_are_separate(write_item, run):
+def test_blocking_and_supersession_graphs_are_separate(write_ticket, run):
     # F-0001 blocks F-0002 and F-0002 supersedes F-0001: not a cycle.
-    write_item("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"], superseded_by=["F-0002"])
-    write_item("F-0002-b.md", id="F-0002", title="b", blocked_by=["F-0001"], supersedes=["F-0001"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", blocks=["F-0002"], superseded_by=["F-0002"])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", blocked_by=["F-0001"], supersedes=["F-0001"])
 
     assert run(SCRIPT).returncode == 0
 
 
-def test_block_list_syntax_is_understood(write_item, run):
-    write_item("F-0001-a.md", text="---\nid: F-0001\ntitle: a\nblocks:\n  - F-0002\n---\n")
-    write_item("F-0002-b.md", text="---\nid: F-0002\ntitle: b\nblocked_by:\n  - F-0001   # comment\n---\n")
+def test_block_list_syntax_is_understood(write_ticket, run):
+    write_ticket("F-0001-a.md", text="---\nid: F-0001\ntitle: a\nblocks:\n  - F-0002\n---\n")
+    write_ticket("F-0002-b.md", text="---\nid: F-0002\ntitle: b\nblocked_by:\n  - F-0001   # comment\n---\n")
 
     assert run(SCRIPT).returncode == 0
 
 
-def test_duplicate_ids_produce_a_warning(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a")
-    write_item("F-0001-b.md", id="F-0001", title="b")
+def test_duplicate_ids_produce_a_warning(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
+    write_ticket("F-0001-b.md", id="F-0001", title="b")
 
     result = run(SCRIPT)
 
@@ -183,10 +183,10 @@ def test_duplicate_ids_produce_a_warning(write_item, run):
     assert problems(result) == []
 
 
-def test_missing_items_directory(run, product):
-    (product / "items").rmdir()
+def test_missing_tickets_directory(run, product):
+    (product / "tickets").rmdir()
 
     result = run(SCRIPT)
 
     assert result.returncode == 2
-    assert "items directory not found" in result.stderr
+    assert "tickets directory not found" in result.stderr

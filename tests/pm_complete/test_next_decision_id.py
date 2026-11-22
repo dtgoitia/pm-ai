@@ -44,14 +44,14 @@ def test_ids_in_file_names_and_frontmatter_both_count(write_decision, run):
     assert run(SCRIPT, "adr").stdout.splitlines() == ["ADR-0008"]
 
 
-def test_item_ids_do_not_count(write_item, run):
-    write_item("Q-0005-a.md", id="Q-0005", title="a", decision="ADR-0005")
+def test_ticket_ids_do_not_count(write_ticket, run):
+    write_ticket("Q-0005-a.md", id="Q-0005", title="a", decision="ADR-0005")
 
     assert run(SCRIPT, "adr").stdout.splitlines() == ["ADR-0001"]
 
 
 def test_missing_product_directory(run, product):
-    (product / "items").rmdir()
+    (product / "tickets").rmdir()
     product.rmdir()
 
     result = run(SCRIPT, "adr")

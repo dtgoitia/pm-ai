@@ -1,6 +1,6 @@
 ---
 name: pm-init
-description: Scaffold the product-management structure (product/vision.md, product/items/ and product/decisions/) in the current project. Use when the user runs /pm-init or asks to initialize/set up product management files in a repo.
+description: Scaffold the product-management structure (product/vision.md, product/tickets/ and product/decisions/) in the current project. Use when the user runs /pm-init or asks to initialize/set up product management files in a repo.
 ---
 
 # pm-init
@@ -10,7 +10,7 @@ Scaffolds the following structure in the target project (defaults to the current
 ```text
 product/
 ├── vision.md    # created from templates/vision.md
-├── items/       # empty directory for work items
+├── tickets/     # empty directory for work tickets
 └── decisions/
     ├── pdrs/    # empty directory for product decision records
     └── adrs/    # empty directory for architecture decision records

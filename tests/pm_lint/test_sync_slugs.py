@@ -1,5 +1,5 @@
 import pytest
-from _items import slugify
+from _tickets import slugify
 
 
 SCRIPT = "sync_slugs.py"
@@ -26,53 +26,53 @@ def test_slugify(title, slug):
     assert len(slugify(title)) <= 50
 
 
-def test_renames_file_to_match_title(item_names, write_item, run, product):
-    write_item("F-0001-old-name.md", id="F-0001", title="Export reports as CSV")
+def test_renames_file_to_match_title(ticket_names, write_ticket, run, product):
+    write_ticket("F-0001-old-name.md", id="F-0001", title="Export reports as CSV")
 
     result = run(SCRIPT)
 
     assert result.returncode == 0
     assert "renamed" in result.stdout
-    assert item_names() == ["F-0001-export-reports-as-csv.md"]
+    assert ticket_names() == ["F-0001-export-reports-as-csv.md"]
 
 
-def test_renames_file_without_slug(item_names, write_item, run, product):
-    write_item("T-0002.md", id="T-0002", title="Add rate limits")
+def test_renames_file_without_slug(ticket_names, write_ticket, run, product):
+    write_ticket("T-0002.md", id="T-0002", title="Add rate limits")
 
     run(SCRIPT)
 
-    assert item_names() == ["T-0002-add-rate-limits.md"]
+    assert ticket_names() == ["T-0002-add-rate-limits.md"]
 
 
-def test_title_is_source_of_truth_and_content_is_preserved(write_item, run, product):
-    path = write_item("F-0001-a.md", id="F-0001", title='"Dark mode"   # quoted title')
+def test_title_is_source_of_truth_and_content_is_preserved(write_ticket, run, product):
+    path = write_ticket("F-0001-a.md", id="F-0001", title='"Dark mode"   # quoted title')
     content = path.read_text()
 
     run(SCRIPT)
 
-    renamed = product / "items" / "F-0001-dark-mode.md"
+    renamed = product / "tickets" / "F-0001-dark-mode.md"
     assert renamed.read_text() == content
 
 
-def test_dry_run_does_not_rename(item_names, write_item, run, product):
-    write_item("F-0001-old-name.md", id="F-0001", title="New name")
+def test_dry_run_does_not_rename(ticket_names, write_ticket, run, product):
+    write_ticket("F-0001-old-name.md", id="F-0001", title="New name")
 
     result = run(SCRIPT, "--dry-run")
 
     assert result.returncode == 0
     assert "would rename" in result.stdout
     assert "F-0001-new-name.md" in result.stdout
-    assert item_names() == ["F-0001-old-name.md"]
+    assert ticket_names() == ["F-0001-old-name.md"]
 
 
-def test_matching_names_are_left_alone(item_names, write_item, run, product):
-    write_item("F-0001-dark-mode.md", id="F-0001", title="Dark mode")
+def test_matching_names_are_left_alone(ticket_names, write_ticket, run, product):
+    write_ticket("F-0001-dark-mode.md", id="F-0001", title="Dark mode")
 
     result = run(SCRIPT)
 
     assert result.returncode == 0
     assert "all file names match their titles" in result.stdout
-    assert item_names() == ["F-0001-dark-mode.md"]
+    assert ticket_names() == ["F-0001-dark-mode.md"]
 
 
 @pytest.mark.parametrize(
@@ -83,43 +83,43 @@ def test_matching_names_are_left_alone(item_names, write_item, run, product):
         ("Q-0009-a.md", {"id": "Q-0001", "title": "Mismatch"}, "file name ID Q-0009 != frontmatter ID Q-0001"),
     ],
 )
-def test_skips_files_that_cannot_be_renamed_safely(item_names, write_item, run, product, name, fields, reason):
-    write_item(name, **fields)
+def test_skips_files_that_cannot_be_renamed_safely(ticket_names, write_ticket, run, product, name, fields, reason):
+    write_ticket(name, **fields)
 
     result = run(SCRIPT)
 
     assert result.returncode == 1
     assert reason in result.stderr
-    assert item_names() == [name]
+    assert ticket_names() == [name]
 
 
-def test_skips_when_target_already_exists(item_names, write_item, run, product):
-    write_item("F-0001-dark-mode.md", id="F-0001", title="Dark mode")
-    write_item("F-0001-old.md", id="F-0001", title="Dark mode")
+def test_skips_when_target_already_exists(ticket_names, write_ticket, run, product):
+    write_ticket("F-0001-dark-mode.md", id="F-0001", title="Dark mode")
+    write_ticket("F-0001-old.md", id="F-0001", title="Dark mode")
 
     result = run(SCRIPT)
 
     assert result.returncode == 1
     assert "target F-0001-dark-mode.md already exists" in result.stderr
-    assert item_names() == ["F-0001-dark-mode.md", "F-0001-old.md"]
+    assert ticket_names() == ["F-0001-dark-mode.md", "F-0001-old.md"]
 
 
-def test_title_without_slug_characters_uses_bare_id(item_names, write_item, run, product):
-    write_item("F-0001-old.md", id="F-0001", title="!!!")
+def test_title_without_slug_characters_uses_bare_id(ticket_names, write_ticket, run, product):
+    write_ticket("F-0001-old.md", id="F-0001", title="!!!")
 
     run(SCRIPT)
 
-    assert item_names() == ["F-0001.md"]
+    assert ticket_names() == ["F-0001.md"]
 
 
-def test_other_files_are_processed_when_one_is_skipped(item_names, write_item, run, product):
-    write_item("notes.md", text="no frontmatter\n")
-    write_item("F-0001-old.md", id="F-0001", title="New")
+def test_other_files_are_processed_when_one_is_skipped(ticket_names, write_ticket, run, product):
+    write_ticket("notes.md", text="no frontmatter\n")
+    write_ticket("F-0001-old.md", id="F-0001", title="New")
 
     result = run(SCRIPT)
 
     assert result.returncode == 1
-    assert item_names() == ["F-0001-new.md", "notes.md"]
+    assert ticket_names() == ["F-0001-new.md", "notes.md"]
 
 
 # --- decisions -------------------------------------------------------------------
@@ -144,7 +144,7 @@ def test_decision_with_mismatched_ids_is_skipped(write_decision, run, product):
     assert sorted(p.name for p in (product / "decisions" / "pdrs").iterdir()) == ["PDR-0002-a.md"]
 
 
-def test_missing_decisions_directory_is_fine(write_item, run):
-    write_item("F-0001-a.md", id="F-0001", title="a")
+def test_missing_decisions_directory_is_fine(write_ticket, run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a")
 
     assert run(SCRIPT).returncode == 0

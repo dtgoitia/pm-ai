@@ -17,7 +17,7 @@ from pathlib import Path
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_common import slugify  # noqa: E402
-from pm_items import DECISION_DIRS, parse_frontmatter  # noqa: E402
+from pm_tickets import DECISION_DIRS, parse_frontmatter  # noqa: E402
 
 ID_RE = re.compile(r"^(PDR|ADR)-(\d{4,})(?=-|\.md$)")
 

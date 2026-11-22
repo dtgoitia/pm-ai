@@ -18,7 +18,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from pm_items import parse_frontmatter
+from pm_tickets import parse_frontmatter
 
 SKILLS = sorted(p for p in (REPO / "skills").iterdir() if (p / "SKILL.md").is_file())
 PATH_RE = re.compile(r"<skill-base-dir>(/[^\s`\"']+)")
@@ -63,13 +63,13 @@ def run_installed(installed: Path, product: Path, skill: str, script: str, *args
     )
 
 
-def item(write_item, item_id, status, **fields):
-    return write_item(f"{item_id}-x.md", id=item_id, title=item_id, type="feature", status=status, **fields)
+def ticket(write_ticket, ticket_id, status, **fields):
+    return write_ticket(f"{ticket_id}-x.md", id=ticket_id, title=ticket_id, type="feature", status=status, **fields)
 
 
-def test_relate_wrapper_runs_from_symlinked_skill(installed, product, write_item):
-    a = item(write_item, "F-0001", "clarifying")
-    b = item(write_item, "F-0002", "clarifying")
+def test_relate_wrapper_runs_from_symlinked_skill(installed, product, write_ticket):
+    a = ticket(write_ticket, "F-0001", "clarifying")
+    b = ticket(write_ticket, "F-0002", "clarifying")
 
     result = run_installed(installed, product, "pm-refine", "relate.py", "add", "F-0001", "blocks", "F-0002")
 
@@ -79,9 +79,9 @@ def test_relate_wrapper_runs_from_symlinked_skill(installed, product, write_item
 
 
 @pytest.mark.parametrize("skill", ["pm-lint", "pm-semantic-lint"])
-def test_sync_ready_status_wrapper_runs_from_symlinked_skill(installed, product, write_item, skill):
-    item(write_item, "F-0001", "clarifying", blocks=["F-0002"])
-    blocked = item(write_item, "F-0002", "ready", blocked_by=["F-0001"])
+def test_sync_ready_status_wrapper_runs_from_symlinked_skill(installed, product, write_ticket, skill):
+    ticket(write_ticket, "F-0001", "clarifying", blocks=["F-0002"])
+    blocked = ticket(write_ticket, "F-0002", "ready", blocked_by=["F-0001"])
 
     result = run_installed(installed, product, skill, "sync_ready_status.py")
 

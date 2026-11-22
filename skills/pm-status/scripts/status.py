@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Report the product items that are ready, in progress and blocked.
+"""Report the product tickets that are ready, in progress and blocked.
 
-Items are grouped by their `status` field as written; items with any other
+Tickets are grouped by their `status` field as written; tickets with any other
 status (idea, clarifying, done, deprecated) are left out, as are files with
 no `id`. The script never writes files: stale `ready` / `ready-but-blocked`
 statuses are /pm-lint's concern.
 
 Prints JSON:
-  ready        `ready` items, in the order /pm-next picks them (most open work
+  ready        `ready` tickets, in the order /pm-next picks them (most open work
                unblocked first, then oldest `created`, then lowest ID), with
-               `unblocks`: the open items they unblock, directly or transitively
-  in_progress  `in-progress` items, by ID
-  blocked      `ready-but-blocked` items, by ID, with `open_blockers`
+               `unblocks`: the open tickets they unblock, directly or transitively
+  in_progress  `in-progress` tickets, by ID
+  blocked      `ready-but-blocked` tickets, by ID, with `open_blockers`
                (id, title, type, status; unknown IDs have null fields)
 """
 
@@ -23,20 +23,20 @@ from pathlib import Path
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_graph import Graph  # noqa: E402
-from pm_items import Item, load_items  # noqa: E402
+from pm_tickets import Ticket, load_tickets  # noqa: E402
 from sync_ready_status import BLOCKED, READY  # noqa: E402
 
 IN_PROGRESS = "in-progress"
 
 
-def entry(item: Item, **extra) -> dict:
-    return {"id": item.id, "title": item.title, "type": item.type, "path": str(item.path), **extra}
+def entry(ticket: Ticket, **extra) -> dict:
+    return {"id": ticket.id, "title": ticket.title, "type": ticket.type, "path": str(ticket.path), **extra}
 
 
 def status_report(product_dir: Path) -> dict:
-    graph = Graph(load_items(product_dir))
+    graph = Graph(load_tickets(product_dir))
 
-    def with_status(status: str) -> list[Item]:
+    def with_status(status: str) -> list[Ticket]:
         return sorted((i for i in graph.by_id.values() if i.status == status), key=lambda i: i.id)
 
     return {
@@ -54,8 +54,8 @@ def main() -> int:
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
 
     print(json.dumps(status_report(product_dir), indent=2))

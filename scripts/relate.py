@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add or remove a relationship between two items, on both of them at once.
+"""Add or remove a relationship between two tickets, on both of them at once.
 
   relate.py add|remove <A> <relation> <B>
 
@@ -7,7 +7,7 @@
 likewise `supersedes` / `superseded_by`, and `related_to` on both sides.
 Adding a relationship that would close a cycle (in the blocking or the
 supersession graph) is refused, as are self links and unknown IDs. When a
-blocking relationship changes, the blocked item switches between `ready` and
+blocking relationship changes, the blocked ticket switches between `ready` and
 `ready-but-blocked` as needed; other statuses are never changed.
 """
 
@@ -17,7 +17,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from pm_graph import Graph
-from pm_items import Item, load_items, set_field, set_list
+from pm_tickets import Ticket, load_tickets, set_field, set_list
 from sync_ready_status import BLOCKED, READY
 
 INVERSE = {
@@ -42,25 +42,25 @@ class Refused(Exception):
         self.code = code
 
 
-def find(items: list[Item], item_id: str) -> Item:
-    matches = [item for item in items if item.id == item_id]
+def find(tickets: list[Ticket], ticket_id: str) -> Ticket:
+    matches = [ticket for ticket in tickets if ticket.id == ticket_id]
     if not matches:
-        raise Refused(f"{item_id} not found", code=2)
+        raise Refused(f"{ticket_id} not found", code=2)
     if len(matches) > 1:
-        raise Refused(f"{item_id} is used by more than one file; run /pm-lint first", code=2)
+        raise Refused(f"{ticket_id} is used by more than one file; run /pm-lint first", code=2)
     return matches[0]
 
 
-def edges(items: list[Item], verb: str) -> dict[str, set[str]]:
+def edges(tickets: list[Ticket], verb: str) -> dict[str, set[str]]:
     """The `verb` graph (blocks or supersedes), merged from both sides."""
     graph: dict[str, set[str]] = defaultdict(set)
-    for item in items:
-        if not item.id:
+    for ticket in tickets:
+        if not ticket.id:
             continue
-        for other in item.relations[verb]:
-            graph[item.id].add(other)
-        for other in item.relations[INVERSE[verb]]:
-            graph[other].add(item.id)
+        for other in ticket.relations[verb]:
+            graph[ticket.id].add(other)
+        for other in ticket.relations[INVERSE[verb]]:
+            graph[other].add(ticket.id)
     return graph
 
 
@@ -85,8 +85,8 @@ def path_between(graph: dict[str, set[str]], start: str, goal: str) -> list[str]
 def relate(product_dir: Path, action: str, a_id: str, relation: str, b_id: str) -> list[str]:
     if a_id == b_id:
         raise Refused(f"{a_id} can't be related to itself")
-    items = load_items(product_dir)
-    a, b = find(items, a_id), find(items, b_id)
+    tickets = load_tickets(product_dir)
+    a, b = find(tickets, a_id), find(tickets, b_id)
     inverse = INVERSE[relation]
     a_has, b_has = b_id in a.relations[relation], a_id in b.relations[inverse]
     phrase = f"{a_id} {relation} {b_id}"
@@ -97,7 +97,7 @@ def relate(product_dir: Path, action: str, a_id: str, relation: str, b_id: str) 
         if relation in DIRECTED:
             verb, reverse = DIRECTED[relation]
             src, dst = (b_id, a_id) if reverse else (a_id, b_id)
-            back = path_between(edges(items, verb), dst, src)
+            back = path_between(edges(tickets, verb), dst, src)
             if back:
                 raise Refused(f"{phrase} would create a cycle: {f' {verb} '.join([src, *back])}")
         if not a_has:
@@ -116,7 +116,7 @@ def relate(product_dir: Path, action: str, a_id: str, relation: str, b_id: str) 
 
     if relation in ("blocks", "blocked_by"):
         blocked_id = a_id if relation == "blocked_by" else b_id
-        graph = Graph(load_items(product_dir))
+        graph = Graph(load_tickets(product_dir))
         blocked = graph.by_id[blocked_id]
         if blocked.status in (READY, BLOCKED):
             status = BLOCKED if graph.open_blockers(blocked_id) else READY
@@ -136,8 +136,8 @@ def main() -> int:
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
     try:
         for line in relate(product_dir, args.action, args.a, args.relation, args.b):

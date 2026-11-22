@@ -4,7 +4,7 @@
 Works with Claude Code and Codex, which send the same JSON on stdin.
 
   snapshot  (UserPromptSubmit) fingerprint the frontmatter of every file in
-            product/items/ and product/decisions/ for this session
+            product/tickets/ and product/decisions/ for this session
   check     (Stop) if any fingerprint changed during the turn (edited,
             created or deleted file), run the pm-lint checks. On problems,
             exit 2 with the report on stderr: the agent keeps working and
@@ -12,7 +12,7 @@ Works with Claude Code and Codex, which send the same JSON on stdin.
             stop hook (`stop_hook_active`), only show a warning, so the hook
             can't loop.
 
-The product directory is the nearest `product/items/` found from the
+The product directory is the nearest `product/tickets/` found from the
 session's working directory upwards, stopping at the git root (the first
 directory holding `.git`); projects without one are ignored.
 Snapshots live in $PM_AI_HOOK_STATE_DIR, by default
@@ -51,7 +51,7 @@ def state_file(session_id: str) -> Path:
 
 def find_product_dir(cwd: Path) -> Path | None:
     for directory in (cwd, *cwd.parents):
-        if (directory / "product" / "items").is_dir():
+        if (directory / "product" / "tickets").is_dir():
             return directory / "product"
         if (directory / ".git").exists():  # a directory, or a file in worktrees and submodules
             return None  # don't pick up an enclosing project's product/
@@ -73,7 +73,7 @@ def frontmatter_of(path: Path) -> str:
 
 def fingerprints(product_dir: Path) -> dict[str, str]:
     result = {}
-    for sub in ("items", "decisions"):
+    for sub in ("tickets", "decisions"):
         for path in sorted((product_dir / sub).rglob("*.md")):
             result[str(path.relative_to(product_dir))] = hashlib.sha256(frontmatter_of(path).encode()).hexdigest()
     return result
@@ -127,7 +127,7 @@ def check(payload: dict) -> int:
     except (OSError, ValueError):
         return 0  # no snapshot for this turn (e.g. no product/ directory)
     product_dir = Path(state["product_dir"])
-    if not (product_dir / "items").is_dir() or fingerprints(product_dir) == state["fingerprints"]:
+    if not (product_dir / "tickets").is_dir() or fingerprints(product_dir) == state["fingerprints"]:
         return 0
 
     problems = lint(product_dir)
@@ -138,7 +138,7 @@ def check(payload: dict) -> int:
         print(json.dumps({"systemMessage": f"pm-lint still reports problems in {product_dir}:\n{report}\n"
                                            "Run /pm-lint to fix them."}))
         return 0
-    print(f"pm-lint: this turn changed the frontmatter of product items in {product_dir}, and pm-lint found "
+    print(f"pm-lint: this turn changed the frontmatter of product tickets in {product_dir}, and pm-lint found "
           f"problems:\n{report}\n"
           "Run /pm-lint to fix them (it asks the user before changing anything).", file=sys.stderr)
     return 2

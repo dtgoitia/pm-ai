@@ -5,7 +5,7 @@ import pytest
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "skills" / "pm-lint" / "scripts"
 
-# Allow importing the skill's helper modules (`_items`, `check_relations`) directly.
+# Allow importing the skill's helper modules (`_tickets`, `check_relations`) directly.
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 

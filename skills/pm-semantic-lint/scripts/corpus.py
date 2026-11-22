@@ -5,10 +5,10 @@ Output starts with an index, one tab-separated line per file:
 
     <ID>  <kind>  <status>  <title>  <path>
 
-where kind is `vision`, `decision` or the item's type, and `-` stands for a
+where kind is `vision`, `decision` or the ticket's type, and `-` stands for a
 missing value. Then, under `# Files`, each file's full content follows a
 `===== <path> =====` header. Order: product/vision.md, decisions by ID,
-items by ID, then any file without an ID, by path. Every item is included,
+tickets by ID, then any file without an ID, by path. Every ticket is included,
 whatever its status.
 """
 
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from pm_items import load_decisions, load_items  # noqa: E402
+from pm_tickets import load_decisions, load_tickets  # noqa: E402
 
 
 def cell(value: str | None) -> str:
@@ -30,8 +30,8 @@ def main() -> int:
     args = parser.parse_args()
 
     product_dir = Path(args.product_dir)
-    if not (product_dir / "items").is_dir():
-        print(f"error: items directory not found: {(product_dir / 'items').resolve()}", file=sys.stderr)
+    if not (product_dir / "tickets").is_dir():
+        print(f"error: tickets directory not found: {(product_dir / 'tickets').resolve()}", file=sys.stderr)
         return 2
 
     rows: list[tuple[str, str, str, str | None, Path]] = []  # id, kind, status, title, path
@@ -44,8 +44,8 @@ def main() -> int:
     for d in decisions:
         row = (d.id or "-", "decision" if d.id else "-", "-", d.title, d.path)
         (rows if d.id else without_id).append(row)
-    items = sorted(load_items(product_dir), key=lambda i: (i.id or "", str(i.path)))
-    for i in items:
+    tickets = sorted(load_tickets(product_dir), key=lambda i: (i.id or "", str(i.path)))
+    for i in tickets:
         row = (i.id or "-", cell(i.type), cell(i.status), i.title, i.path)
         (rows if i.id else without_id).append(row)
     rows += sorted(without_id, key=lambda row: str(row[4]))

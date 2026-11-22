@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Print the next available item ID for a given item type.
+"""Print the next available ticket ID for a given ticket type.
 
 IDs have the format X-nnnn, where X is the type prefix (F=feature,
 T=technical, Q=question) and nnnn is a zero-padded counter that is
 independent per prefix. Every file under the product directory is scanned,
 matching IDs both in file names and in frontmatter `id:` fields, so the
-result never collides with an existing item.
+result never collides with an existing ticket.
 """
 
 import argparse
@@ -43,8 +43,8 @@ def used_numbers(product_dir: Path, prefix: str) -> set[int]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("type", choices=sorted(PREFIXES), help="item type")
-    parser.add_argument("--title", help="also print the item file name for this title")
+    parser.add_argument("type", choices=sorted(PREFIXES), help="ticket type")
+    parser.add_argument("--title", help="also print the ticket file name for this title")
     parser.add_argument("--product-dir", default="product", help="product directory (default: ./product)")
     args = parser.parse_args()
 
@@ -55,11 +55,11 @@ def main() -> int:
 
     prefix = PREFIXES[args.type]
     numbers = used_numbers(product_dir, prefix)
-    item_id = f"{prefix}-{max(numbers, default=0) + 1:04d}"
-    print(item_id)
+    ticket_id = f"{prefix}-{max(numbers, default=0) + 1:04d}"
+    print(ticket_id)
     if args.title is not None:
         slug = slugify(args.title)
-        print(f"{item_id}-{slug}.md" if slug else f"{item_id}.md")
+        print(f"{ticket_id}-{slug}.md" if slug else f"{ticket_id}.md")
     return 0
 
 

@@ -8,38 +8,38 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
 
 - [`pm-init`](./skills/pm-init/): scaffolds product-related directories in an existing repository
 - [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress and blocked
-  - lists ready items in the order `/pm-next` picks them, and blocked items with their open blockers
-  - groups items by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
-- [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product item
-- [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product item requirements
-  - moves the item from `idea` to `clarifying`, then to `ready` (or `ready-but-blocked`) once the user approves it
-  - an item is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
-  - adds and removes relationships between items on both sides at once (`scripts/relate.py`), refusing cycles
-- [`pm-next`](./skills/pm-next/): pick next unblocked ready item for an agent
-  - claims it by moving it to `in-progress`, so concurrent agents never pick the same item
-  - prefers the item that unblocks the most open work, then the oldest
-  - picks features and technical items only: questions are answered by people
-- [`pm-complete`](./skills/pm-complete/): marks a product item as done, unblocks dependents
+  - lists ready tickets in the order `/pm-next` picks them, and blocked tickets with their open blockers
+  - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
+- [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
+- [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
+  - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready-but-blocked`) once the user approves it
+  - a ticket is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
+  - adds and removes relationships between tickets on both sides at once (`scripts/relate.py`), refusing cycles
+- [`pm-next`](./skills/pm-next/): pick next unblocked ready ticket for an agent
+  - claims it by moving it to `in-progress`, so concurrent agents never pick the same ticket
+  - prefers the ticket that unblocks the most open work, then the oldest
+  - picks features and technical tickets only: questions are answered by people
+- [`pm-complete`](./skills/pm-complete/): marks a product ticket as done, unblocks dependents
   - for a question, records its outcome as a decision:
     - PDR: `product/decisions/pdrs/`
     - ADR: `product/decisions/adrs/`
-- [`pm-deprecate`](./skills/pm-deprecate/): marks a product item as deprecated, and potentially superseded by another feature
+- [`pm-deprecate`](./skills/pm-deprecate/): marks a product ticket as deprecated, and potentially superseded by another feature
   - helps user to capture the rationale behind the deprecation of a previously implemented idea, in a `## Deprecation` section
-  - links the replacement (an existing item, or a new one captured on the spot) with `supersedes` / `superseded_by`
-  - reviews each item it was blocking: move the link to the replacement, drop it, or deprecate that item too
+  - links the replacement (an existing ticket, or a new one captured on the spot) with `supersedes` / `superseded_by`
+  - reviews each ticket it was blocking: move the link to the replacement, drop it, or deprecate that ticket too
 - [`pm-lint`](./skills/pm-lint/): checks integrity of product-related files:
-  - ensure in-file titles are aligned with the file names (items and decisions)
-  - detect items or decisions with the same ID
+  - ensure in-file titles are aligned with the file names (tickets and decisions)
+  - detect tickets or decisions with the same ID
   - detect cyclic dependencies
   - detect contradictory dependencies
   - check questions and their decision records point at each other
-  - switch items between `ready` and `ready-but-blocked` as their blockers change
-- [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory items by inspecting their body
-  - reads the vision, every item (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
+  - switch tickets between `ready` and `ready-but-blocked` as their blockers change
+- [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
+  - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
   - reports everything first, then fixes findings one by one once the user confirms
 
-## Item
+## Ticket
 
 Represents a product-related unit.
 
@@ -66,7 +66,7 @@ Represents a product-related unit.
 5. `done`: a deployed unit
 6. `deprecated`: the unit is no longer deployed
 
-`ready` and `ready-but-blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked item (`blocked_by`) or on the blocker (`blocks`).
+`ready` and `ready-but-blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked ticket (`blocked_by`) or on the blocker (`blocks`).
 
 ### Frontmatter possible values
 
@@ -77,13 +77,13 @@ Represents a product-related unit.
 - `blocked_by`: IDs of other tickets
 - `supersedes`: IDs of other tickets
 - `superseded_by`: IDs of other tickets
-- `completed`: when the item was marked as done (set by `/pm-complete`)
+- `completed`: when the ticket was marked as done (set by `/pm-complete`)
 - `decision`: questions only, the ID of the decision that answered it (set by `/pm-complete`)
-- `deprecated`: when the item was deprecated (set by `/pm-deprecate`)
+- `deprecated`: when the ticket was deprecated (set by `/pm-deprecate`)
 
 ## Decision
 
-The outcome of a `question` item, created by `/pm-complete`:
+The outcome of a `question` ticket, created by `/pm-complete`:
 
 - `product/decisions/pdrs/PDR-nnnn-<slug>.md`: a Product Decision Record, for decisions that change what users see or can do
 - `product/decisions/adrs/ADR-nnnn-<slug>.md`: an Architecture Decision Record, for decisions that change how the system is built
@@ -129,7 +129,7 @@ Only the hook's own entries are added or removed; every other setting and hook i
 
 How it behaves:
 
-1. When you submit a prompt (`UserPromptSubmit`), it fingerprints the frontmatter of every file in `product/items/` and `product/decisions/`. Projects without a `product/items/` directory are ignored.
+1. When you submit a prompt (`UserPromptSubmit`), it fingerprints the frontmatter of every file in `product/tickets/` and `product/decisions/`. Projects without a `product/tickets/` directory are ignored.
 2. When the agent stops (`Stop`), it checks whether any frontmatter changed during the turn (edited, created or deleted files; body-only edits don't count). If so, it runs the same checks as `/pm-lint` (duplicate IDs, file names, relationships, decisions, ready statuses), without changing anything.
 3. If the checks find problems, the agent isn't allowed to stop: it gets the report and runs `/pm-lint`, which asks you before fixing anything. If problems remain after that, you only get a warning, so the hook can't loop.
 
@@ -186,10 +186,10 @@ To try your changes from other projects, install the skills from this clone (see
 |----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `skills/<name>/SKILL.md`   | The skill's instructions, as read by the agent                                                                                                                                       |
 | `skills/<name>/scripts/`   | Python scripts the skill runs                                                                                                                                                        |
-| `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `item.md`, `decision.md`, ...)                                                                                                   |
-| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_items.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), `sync_ready_status.py` |
+| `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `ticket.md`, `decision.md`, ...)                                                                                                   |
+| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), `sync_ready_status.py` |
 | `tests/<name>/`            | Tests for a skill's scripts (`tests/pm_lint/`, ...); `tests/scripts/` tests the shared code                                                                                          |
-| `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_item`, `write_decision`, ...                                                                                  |
+| `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_ticket`, `write_decision`, ...                                                                                  |
 | `hooks/`                   | The pm-lint agent hook (`pm_lint_hook.py`) and the script that registers it in the agents' settings (`register_hooks.py`)                                                            |
 | `install.sh`               | Installs the skills by symlinking them, and registers the hook (see [Installation](#installation))                                                                                   |
 

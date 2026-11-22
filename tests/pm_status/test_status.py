@@ -1,9 +1,9 @@
-"""status.py: report the items that are ready, in progress and blocked.
+"""status.py: report the tickets that are ready, in progress and blocked.
 
-Items are grouped by their `status` field as written (`ready`,
+Tickets are grouped by their `status` field as written (`ready`,
 `in-progress`, `ready-but-blocked`); every other status is left out. Ready
-items are listed in the order /pm-next picks them; the other groups by ID.
-Blocked items list their open blockers. The script never writes files.
+tickets are listed in the order /pm-next picks them; the other groups by ID.
+Blocked tickets list their open blockers. The script never writes files.
 """
 
 import json
@@ -23,9 +23,9 @@ def ids(entries: list[dict]) -> list[str]:
     return [e["id"] for e in entries]
 
 
-def item(write_item, item_id, status="ready", **fields):
-    item_type = {"F": "feature", "T": "technical", "Q": "question"}[item_id[0]]
-    return write_item(f"{item_id}-x.md", id=item_id, title=f"title {item_id}", type=item_type,
+def ticket(write_ticket, ticket_id, status="ready", **fields):
+    ticket_type = {"F": "feature", "T": "technical", "Q": "question"}[ticket_id[0]]
+    return write_ticket(f"{ticket_id}-x.md", id=ticket_id, title=f"title {ticket_id}", type=ticket_type,
                       status=status, **fields)
 
 
@@ -36,10 +36,10 @@ def test_empty_product(run):
     assert report(run) == {"ready": [], "in_progress": [], "blocked": []}
 
 
-def test_groups_items_by_status(write_item, run):
+def test_groups_tickets_by_status(write_ticket, run):
     for i, status in enumerate(["idea", "clarifying", "ready", "ready-but-blocked", "in-progress",
                                 "done", "deprecated"], start=1):
-        item(write_item, f"F-{i:04d}", status=status)
+        ticket(write_ticket, f"F-{i:04d}", status=status)
 
     result = report(run)
 
@@ -48,10 +48,10 @@ def test_groups_items_by_status(write_item, run):
     assert ids(result["in_progress"]) == ["F-0005"]
 
 
-def test_entries_describe_the_item(write_item, run):
-    a = item(write_item, "F-0001", blocks=["F-0002"])
-    b = item(write_item, "F-0002", status="ready-but-blocked")
-    c = item(write_item, "T-0001", status="in-progress")
+def test_entries_describe_the_ticket(write_ticket, run):
+    a = ticket(write_ticket, "F-0001", blocks=["F-0002"])
+    b = ticket(write_ticket, "F-0002", status="ready-but-blocked")
+    c = ticket(write_ticket, "T-0001", status="in-progress")
 
     result = report(run)
 
@@ -67,9 +67,9 @@ def test_entries_describe_the_item(write_item, run):
     ]
 
 
-def test_questions_are_included(write_item, run):
-    item(write_item, "Q-0001")
-    item(write_item, "Q-0002", status="ready-but-blocked", blocked_by=["Q-0001"])
+def test_questions_are_included(write_ticket, run):
+    ticket(write_ticket, "Q-0001")
+    ticket(write_ticket, "Q-0002", status="ready-but-blocked", blocked_by=["Q-0001"])
 
     result = report(run)
 
@@ -77,8 +77,8 @@ def test_questions_are_included(write_item, run):
     assert ids(result["blocked"]) == ["Q-0002"]
 
 
-def test_items_without_id_are_skipped(write_item, run):
-    write_item("notes.md", title="no id", status="ready")
+def test_tickets_without_id_are_skipped(write_ticket, run):
+    write_ticket("notes.md", title="no id", status="ready")
 
     assert report(run)["ready"] == []
 
@@ -86,9 +86,9 @@ def test_items_without_id_are_skipped(write_item, run):
 # --- statuses are trusted -----------------------------------------------------------
 
 
-def test_stale_ready_item_stays_ready(write_item, run):
-    item(write_item, "F-0001", status="idea")
-    item(write_item, "F-0002", blocked_by=["F-0001"])
+def test_stale_ready_ticket_stays_ready(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="idea")
+    ticket(write_ticket, "F-0002", blocked_by=["F-0001"])
 
     result = report(run)
 
@@ -96,9 +96,9 @@ def test_stale_ready_item_stays_ready(write_item, run):
     assert result["blocked"] == []
 
 
-def test_stale_blocked_item_stays_blocked_with_no_open_blockers(write_item, run):
-    item(write_item, "F-0001", status="done")
-    item(write_item, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
+def test_stale_blocked_ticket_stays_blocked_with_no_open_blockers(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="done")
+    ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
 
     blocked = report(run)["blocked"]
 
@@ -106,8 +106,8 @@ def test_stale_blocked_item_stays_blocked_with_no_open_blockers(write_item, run)
     assert blocked[0]["open_blockers"] == []
 
 
-def test_unknown_blockers_are_reported_as_open(write_item, run):
-    item(write_item, "F-0001", status="ready-but-blocked", blocked_by=["F-0099"])
+def test_unknown_blockers_are_reported_as_open(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="ready-but-blocked", blocked_by=["F-0099"])
 
     assert report(run)["blocked"][0]["open_blockers"] == [
         {"id": "F-0099", "title": None, "type": None, "status": None}
@@ -117,21 +117,21 @@ def test_unknown_blockers_are_reported_as_open(write_item, run):
 # --- ordering -----------------------------------------------------------------------
 
 
-def test_ready_items_are_ordered_like_pm_next(write_item, run):
-    item(write_item, "F-0001", created="2026-03-01T00:00:00+00:00")
-    item(write_item, "F-0002")
-    item(write_item, "F-0003", created="2026-01-01T00:00:00+00:00")
-    item(write_item, "F-0004", blocks=["F-0005"], created="2026-05-01T00:00:00+00:00")
-    item(write_item, "F-0005", status="idea")
+def test_ready_tickets_are_ordered_like_pm_next(write_ticket, run):
+    ticket(write_ticket, "F-0001", created="2026-03-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0002")
+    ticket(write_ticket, "F-0003", created="2026-01-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0004", blocks=["F-0005"], created="2026-05-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0005", status="idea")
 
     assert ids(report(run)["ready"]) == ["F-0004", "F-0003", "F-0001", "F-0002"]
 
 
-def test_other_groups_are_ordered_by_id(write_item, run):
-    for item_id in ["F-0003", "T-0001", "F-0001"]:
-        item(write_item, item_id, status="in-progress")
-    for item_id in ["Q-0002", "F-0002"]:
-        item(write_item, item_id, status="ready-but-blocked")
+def test_other_groups_are_ordered_by_id(write_ticket, run):
+    for ticket_id in ["F-0003", "T-0001", "F-0001"]:
+        ticket(write_ticket, ticket_id, status="in-progress")
+    for ticket_id in ["Q-0002", "F-0002"]:
+        ticket(write_ticket, ticket_id, status="ready-but-blocked")
 
     result = report(run)
 
@@ -143,9 +143,9 @@ def test_other_groups_are_ordered_by_id(write_item, run):
 
 
 @pytest.mark.parametrize("status", ["ready", "ready-but-blocked"])
-def test_never_writes_files(write_item, run, status):
-    item(write_item, "F-0001", status="done")
-    path = item(write_item, "F-0002", status=status, blocked_by=["F-0001"] if status != "ready" else ["F-0099"])
+def test_never_writes_files(write_ticket, run, status):
+    ticket(write_ticket, "F-0001", status="done")
+    path = ticket(write_ticket, "F-0002", status=status, blocked_by=["F-0001"] if status != "ready" else ["F-0099"])
     before = path.read_text()
 
     report(run)
@@ -153,10 +153,10 @@ def test_never_writes_files(write_item, run, status):
     assert path.read_text() == before
 
 
-def test_missing_items_directory(run, product):
-    (product / "items").rmdir()
+def test_missing_tickets_directory(run, product):
+    (product / "tickets").rmdir()
 
     result = run(SCRIPT)
 
     assert result.returncode == 2
-    assert "items directory not found" in result.stderr
+    assert "tickets directory not found" in result.stderr

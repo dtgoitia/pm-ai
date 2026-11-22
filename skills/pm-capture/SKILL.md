@@ -1,13 +1,13 @@
 ---
 name: pm-capture
-description: Capture a new product idea as an item (feature, technical requirement, or open question) under product/items/. Use when the user runs /pm-capture or wants to log/capture/record a new product idea, requirement, or question.
+description: Capture a new product idea as a ticket (feature, technical requirement, or open question) under product/tickets/. Use when the user runs /pm-capture or wants to log/capture/record a new product idea, requirement, or question.
 ---
 
 # pm-capture
 
-Guides the user to turn a raw idea into a new product item file in `product/items/`.
+Guides the user to turn a raw idea into a new product ticket file in `product/tickets/`.
 
-## Item types
+## Ticket types
 
 | Type        | Prefix | What it is                                              | Examples                                                             |
 |-------------|--------|---------------------------------------------------------|----------------------------------------------------------------------|
@@ -24,7 +24,7 @@ Guides the user to turn a raw idea into a new product item file in `product/item
    - Is it about how the system works (performance, security, scalability, infrastructure, maintainability) rather than what it does? → likely `technical`
    - Is it an undecided choice or unknown that blocks other work, whose outcome is a decision (PDR/ADR) rather than code? → likely `question`
 
-   Propose the type you think fits and why, and have the user confirm it. Do not create the item until the type is confirmed.
+   Propose the type you think fits and why, and have the user confirm it. Do not create the ticket until the type is confirmed.
 
 3. **Pick a title.** Propose a short, descriptive title to the user, and allow the user adjust it or accept it.
 
@@ -34,9 +34,9 @@ Guides the user to turn a raw idea into a new product item file in `product/item
    python3 <skill-base-dir>/scripts/next_id.py <feature|technical|question> --title "<title>"
    ```
 
-   It prints the next free ID (e.g. `F-0003`) on the first line and the item file name (e.g. `F-0003-export-reports-as-csv.md`) on the second. Pass `--product-dir <path>` if the product directory isn't `./product`. If it reports that `product/` doesn't exist, suggest running `/pm-init` first.
+   It prints the next free ID (e.g. `F-0003`) on the first line and the ticket file name (e.g. `F-0003-export-reports-as-csv.md`) on the second. Pass `--product-dir <path>` if the product directory isn't `./product`. If it reports that `product/` doesn't exist, suggest running `/pm-init` first.
 
-5. **Create the item.** Read `<skill-base-dir>/templates/item.md` and write it to `product/items/<file name printed by the script>` — use it verbatim, since `/pm-lint` renames files that don't match it. Fill in:
+5. **Create the ticket.** Read `<skill-base-dir>/templates/ticket.md` and write it to `product/tickets/<file name printed by the script>` — use it verbatim, since `/pm-lint` renames files that don't match it. Fill in:
    - `id`: the generated ID
    - `title`: the agreed title
    - `type`: the confirmed type
@@ -44,4 +44,4 @@ Guides the user to turn a raw idea into a new product item file in `product/item
    - `created`: the current timestamp in ISO 8601 with UTC offset (e.g. `date -Iseconds`)
    - body sections: whatever the user already said about the idea; leave the rest for `/pm-refine`. Don't invent requirements.
 
-6. **Confirm.** Tell the user the item's ID and file path.
+6. **Confirm.** Tell the user the ticket's ID and file path.

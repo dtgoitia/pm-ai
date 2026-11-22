@@ -1,4 +1,4 @@
-"""Shared helpers for reading product item files."""
+"""Shared helpers for reading product ticket files."""
 
 import re
 from dataclasses import dataclass
@@ -25,7 +25,7 @@ def _scalar(value: str) -> str:
 def parse_frontmatter(text: str) -> dict[str, str | list[str]]:
     """Minimal frontmatter parser: `key: value`, `key: [a, b]` and block lists.
 
-    Block lists are `key:` followed by `- item` lines (indented or not).
+    Block lists are `key:` followed by `- ticket` lines (indented or not).
     """
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -63,7 +63,7 @@ def _ids(value: str | list[str] | None) -> list[str]:
 
 
 @dataclass
-class Item:
+class Ticket:
     path: Path
     id: str | None        # from frontmatter
     file_id: str | None   # from file name
@@ -75,19 +75,19 @@ class Item:
     created: str | None = None
 
 
-def load_items(product_dir: Path) -> list[Item]:
-    items = []
-    for path in sorted((product_dir / "items").rglob("*.md")):
+def load_tickets(product_dir: Path) -> list[Ticket]:
+    tickets = []
+    for path in sorted((product_dir / "tickets").rglob("*.md")):
         try:
             fm = parse_frontmatter(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             fm = {}
         m = ID_RE.match(path.name)
         relations = {field: _ids(fm.get(field)) for field in RELATION_FIELDS}
-        items.append(Item(path, _str(fm.get("id")), m.group(1) if m else None, _str(fm.get("title")), relations,
+        tickets.append(Ticket(path, _str(fm.get("id")), m.group(1) if m else None, _str(fm.get("title")), relations,
                           _str(fm.get("status")), _str(fm.get("type")), _str(fm.get("decision")),
                           _str(fm.get("created"))))
-    return items
+    return tickets
 
 
 @dataclass
@@ -96,7 +96,7 @@ class Decision:
     id: str | None        # from frontmatter
     file_id: str | None   # from file name
     title: str | None
-    question: str | None  # the question item this decision answers
+    question: str | None  # the question ticket this decision answers
 
 
 def load_decisions(product_dir: Path) -> list[Decision]:
