@@ -27,6 +27,7 @@ Structural checks can't see that two tickets contradict each other, duplicate wo
 - [x] All findings are reported before anything is fixed
 - [x] Decision outcomes are never edited
 - [x] Slugs and ready statuses are re-synced after fixes
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

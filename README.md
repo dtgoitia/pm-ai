@@ -62,11 +62,67 @@ Represents a product-related unit.
 3. either:
    - `ready`: a unit ready to be implemented
    - `ready-but-blocked`: a unit that would be ready, but at least one of its blockers is neither `done` nor `deprecated`
-4. `in-progress`: a unit in the process of being built
+4. `in-progress`: a unit in the process of being built -- see [implementation ticket lifecycle](#implementation-ticket-lifecycle)
 5. `done`: a deployed unit
 6. `deprecated`: the unit is no longer deployed
 
 `ready` and `ready-but-blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked ticket (`blocked_by`) or on the blocker (`blocks`).
+
+#### Implementation ticket lifecycle
+
+1. `designing-implementation`: the desired implementation to satisfy the acceptance of the product ticket is not clear yet, working on it
+2. `implementation-designed`: the desired implementation is clear and ready to be tasked-up
+3. `tasking-up`: started preparing the tasks to transition from the current implementation to the chosen implementation
+4. `tasked-up`: the tasks to transition from the current implementation to the chosen implementation are ready
+5. `implementing`: started executing tasks
+6. `implemented`: all tasks are completed
+7. `verifying-implementation`: started checking that the current implementation matches the chosen implementation
+8. `implementation-verified`: successfully verified that the current implementation matches the chosen implementation
+9. `verifying-product`: started checking that the current implementation satisfies the acceptance criteria of the product ticket
+10. `product-verified`: successfully verified that the current implementation satisfies the acceptance criteria of the product ticket
+
+```mermaid
+stateDiagram-v2
+  state "product ticket" as product {
+    [*]               --> idea              : <code>/pm-capture</code>
+    idea              --> clarifying        : <code>/pm-refine</code>
+    clarifying        --> ready             : <code>/pm-refine</code>
+    clarifying        --> ready_but_blocked : <code>/pm-refine</code>
+    ready_but_blocked --> ready
+    ready             --> designing_implementation
+    product_verified  --> done              : <code>/pm-complete</code>
+    done              --> deprecated        : <code>/pm-deprecate</code>
+  }
+
+  state "implementation ticket" as in_progress {
+    verifying_product --> designing_implementation : product<br>errors
+
+    state "/design-implementation" as design {
+      designing_implementation --> implementation_designed
+      implementation_designed  --> tasking_up
+    }
+
+    state "/task-up" as task {
+      verifying_implementation --> tasking_up : implementation<br>errors
+      tasking_up --> tasked_up
+      tasked_up  --> implementing
+    }
+
+    state "/implement" as impl {
+      implementing --> implemented
+      implemented  --> verifying_implementation
+    }
+
+    state "/verify-implementation" as verify_impl {
+      verifying_implementation --> implementation_verified
+      implementation_verified  --> verifying_product
+    }
+
+    state "/verify-product" as verify_product {
+      verifying_product --> product_verified
+    }
+  }
+```
 
 ### Frontmatter possible values
 

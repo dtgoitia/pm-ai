@@ -27,6 +27,7 @@ Ideas are too vague for an agent to implement; they need a problem, behaviour, a
 - [x] Relationships are written on both tickets and cycles are refused
 - [x] The ready status is set by the script, only after the user approves
 - [x] Unanswered questions stay in `## Open questions` and keep the ticket `clarifying`
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

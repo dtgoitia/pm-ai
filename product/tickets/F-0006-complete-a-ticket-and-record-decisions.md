@@ -5,7 +5,7 @@ type: feature
 status: done
 created: 2026-11-15T19:25:01+01:00
 completed: 2026-11-15T19:25:01+01:00
-related_to: []
+related_to: [F-0019]
 blocks: []
 blocked_by: [Q-0001, Q-0002]
 supersedes: []
@@ -27,6 +27,7 @@ Finished work must be closed and the tickets waiting on it unblocked; answered q
 - [x] Questions require a decision whose `question` field names them
 - [x] Sets `completed` (and `decision` for questions) by script
 - [x] Reports dependents now ready, still blocked, or unblocked but not yet ready
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

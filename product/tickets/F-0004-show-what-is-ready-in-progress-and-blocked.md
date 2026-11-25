@@ -27,6 +27,7 @@ The user needs an overview of the work without changing anything.
 - [x] Blocked tickets list their open blockers
 - [x] Questions are marked as answered by people
 - [x] Stale statuses are pointed to `/pm-lint`
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

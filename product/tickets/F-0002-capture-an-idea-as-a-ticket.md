@@ -27,6 +27,7 @@ Raw ideas get lost unless they are recorded in a consistent, typed format.
 - [x] The file is `<id>-<slug>.md` and uses the ticket template verbatim
 - [x] Only what the user said is written; nothing is invented
 - [x] Suggests `/pm-init` when `product/` doesn't exist
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

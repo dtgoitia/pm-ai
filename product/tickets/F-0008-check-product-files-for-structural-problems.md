@@ -26,6 +26,7 @@ Hand edits and agent mistakes corrupt the product files: duplicate IDs, stale fi
 - [x] Slug renames and ready statuses are fixed deterministically after a dry run
 - [x] Relationship and decision problems are fixed only after the user confirms
 - [x] Ready statuses are synced only once relationships are clean
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

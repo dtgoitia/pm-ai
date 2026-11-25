@@ -5,7 +5,7 @@ type: feature
 status: done
 created: 2026-11-15T19:25:01+01:00
 completed: 2026-11-15T19:25:01+01:00
-related_to: [F-0004]
+related_to: [F-0004, F-0019]
 blocks: []
 blocked_by: [Q-0004, Q-0007]
 supersedes: []
@@ -28,6 +28,7 @@ An agent looking for work must choose deterministically and avoid colliding with
 - [x] When nothing is picked, explains which blockers or questions hold work up
 - [x] Stops if the ticket has no acceptance criteria or open questions
 - [x] Suggests `/pm-complete` instead of marking the ticket done itself
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

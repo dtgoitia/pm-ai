@@ -27,6 +27,7 @@ Shipped features get retired and unbuilt ideas get dropped; the reason and the r
 - [x] A missing replacement can be captured on the spot
 - [x] The rationale comes from the user
 - [x] `relink` / `unlink` re-derive the dependent's ready status
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 

@@ -25,6 +25,7 @@ Before using the other skills, a project needs the `product/` structure they exp
 - [x] Creates the missing directories and `vision.md`, and lists each path as created or existing
 - [x] Never overwrites an existing `vision.md` unless `--force` is passed
 - [x] Scaffolds into the current directory when no target is given
+- [x] The skill is referenced in `README.md`
 
 ## Open questions
 
