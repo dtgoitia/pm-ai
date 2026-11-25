@@ -1,0 +1,37 @@
+---
+id: F-0007
+title: Deprecate a ticket and review its dependents
+type: feature
+status: done
+created: 2026-11-15T19:25:01+01:00
+completed: 2026-11-15T19:25:01+01:00
+related_to: []
+blocks: []
+blocked_by: [Q-0002, Q-0003]
+supersedes: []
+superseded_by: []
+---
+
+## Problem
+
+Shipped features get retired and unbuilt ideas get dropped; the reason and the replacement must be recorded, and blocked tickets reconsidered.
+
+## Proposed behaviour
+
+`/pm-deprecate` sets `deprecated` with a timestamp, optionally links a replacement (`supersedes` / `superseded_by`), appends a `## Deprecation` section with the rationale, and reviews each dependent: relink, unlink, deprecate too, or keep.
+
+## Acceptance criteria
+
+- [x] An already deprecated ticket is refused
+- [x] Replacements that are unknown, deprecated, the ticket itself or would close a cycle are refused
+- [x] A missing replacement can be captured on the spot
+- [x] The rationale comes from the user
+- [x] `relink` / `unlink` re-derive the dependent's ready status
+
+## Open questions
+
+<!-- what keeps this ticket at "clarifying" -->
+
+## Notes / history
+
+- 2026-11-25: backfilled from the implementation at commit 9f29fd1 (the skills predate the product directory).

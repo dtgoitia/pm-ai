@@ -1,0 +1,37 @@
+---
+id: F-0011
+title: Lint product files automatically after each agent turn
+type: feature
+status: done
+created: 2026-11-15T19:25:01+01:00
+completed: 2026-11-15T19:25:01+01:00
+related_to: []
+blocks: []
+blocked_by: [F-0008, Q-0010]
+supersedes: []
+superseded_by: []
+---
+
+## Problem
+
+Users and agents forget to run `/pm-lint` after editing tickets.
+
+## Proposed behaviour
+
+A hook snapshots the product frontmatter when a prompt is submitted and, when the agent stops, runs the `/pm-lint` checks if anything changed, making the agent fix problems.
+
+## Acceptance criteria
+
+- [x] Runs only when the frontmatter of a ticket or decision changed during the turn
+- [x] On problems, exits 2 with the report so the agent keeps working
+- [x] Only warns when the agent is already continuing because of a stop hook
+- [x] Never changes product files
+- [x] Ignores projects without `product/tickets/` up to the git root
+
+## Open questions
+
+<!-- what keeps this ticket at "clarifying" -->
+
+## Notes / history
+
+- 2026-11-25: backfilled from the implementation at commit 9f29fd1 (the skills predate the product directory).
