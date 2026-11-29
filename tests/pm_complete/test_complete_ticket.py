@@ -1,7 +1,7 @@
 """complete_ticket.py: `check` a ticket before completing it, and `complete` it.
 
 `complete` sets `status: done`, records `completed:` (and `decision:` for
-questions), then re-derives `ready` / `ready-but-blocked` for the ticket's
+questions), then re-derives `ready` / `ready_but_blocked` for the ticket's
 dependents only, reporting what happened to each of them.
 """
 
@@ -32,20 +32,20 @@ def status_of(path) -> str:
 
 
 def test_check_reports_ticket_details(write_ticket, run):
-    a = write_ticket("F-0001-a.md", id="F-0001", title="Export CSV", type="feature", status="in-progress")
+    a = write_ticket("F-0001-a.md", id="F-0001", title="Export CSV", type="feature", status="in_progress")
 
     assert check(run, "F-0001") == {
         "id": "F-0001",
         "title": "Export CSV",
         "type": "feature",
-        "status": "in-progress",
+        "status": "in_progress",
         "path": str(a),
         "open_blockers": [],
     }
 
 
 def test_check_lists_open_blockers_from_both_sides(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress",
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress",
                blocked_by=["T-0001", "Q-0001"])
     write_ticket("T-0001-b.md", id="T-0001", title="b", status="clarifying")
     write_ticket("Q-0001-c.md", id="Q-0001", title="c", status="done")
@@ -59,7 +59,7 @@ def test_check_lists_open_blockers_from_both_sides(write_ticket, run):
 
 
 def test_check_unknown_id(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
 
     result = run(SCRIPT, "check", "F-0099")
 
@@ -76,7 +76,7 @@ def test_complete_sets_done_and_completed_after_created(write_ticket, run):
         "id: F-0001\n"
         "title: a\n"
         "type: feature\n"
-        "status: in-progress   # comment\n"
+        "status: in_progress   # comment\n"
         "created: 2026-01-01T00:00:00+00:00\n"
         "blocks: []\n"
         "---\n"
@@ -90,7 +90,7 @@ def test_complete_sets_done_and_completed_after_created(write_ticket, run):
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[0] == f"completed: F-0001 ({a})"
     assert a.read_text() == (
-        text.replace("status: in-progress", "status: done")
+        text.replace("status: in_progress", "status: done")
         .replace("created: 2026-01-01T00:00:00+00:00\n", f"created: 2026-01-01T00:00:00+00:00\ncompleted: {NOW}\n")
     )
 
@@ -104,7 +104,7 @@ def test_complete_without_created_puts_completed_after_status(write_ticket, run)
 
 
 def test_complete_defaults_to_the_current_time(write_ticket, run):
-    a = write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    a = write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
 
     result = run(SCRIPT, "complete", "F-0001")
 
@@ -113,7 +113,7 @@ def test_complete_defaults_to_the_current_time(write_ticket, run):
     assert re.fullmatch(r"completed: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d", completed)
 
 
-@pytest.mark.parametrize("status", ["idea", "clarifying", "ready", "ready-but-blocked", "in-progress"])
+@pytest.mark.parametrize("status", ["idea", "clarifying", "ready", "ready_but_blocked", "in_progress"])
 def test_any_open_status_can_be_completed(write_ticket, run, status):
     # Warning about unusual statuses is the skill's job, after asking the user.
     a = write_ticket("F-0001-a.md", id="F-0001", title="a", status=status)
@@ -142,8 +142,8 @@ def test_complete_unknown_id(write_ticket, run):
 
 
 def test_duplicate_ids_are_refused(write_ticket, run):
-    a = write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
-    write_ticket("F-0001-b.md", id="F-0001", title="b", status="in-progress")
+    a = write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
+    write_ticket("F-0001-b.md", id="F-0001", title="b", status="in_progress")
     before = a.read_bytes()
 
     result = complete(run, "F-0001")
@@ -166,8 +166,8 @@ def test_missing_tickets_directory(run, product):
 
 
 def test_dependent_whose_last_blocker_is_completed_becomes_ready(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked", blocked_by=["F-0001"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked", blocked_by=["F-0001"])
 
     result = complete(run, "F-0001")
 
@@ -176,8 +176,8 @@ def test_dependent_whose_last_blocker_is_completed_becomes_ready(write_ticket, r
 
 
 def test_dependent_declared_only_with_blocks_is_found(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked")
 
     complete(run, "F-0001")
 
@@ -185,8 +185,8 @@ def test_dependent_declared_only_with_blocks_is_found(write_ticket, run):
 
 
 def test_dependent_declared_only_with_blocked_by_is_found(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked", blocked_by=["F-0001"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked", blocked_by=["F-0001"])
 
     complete(run, "F-0001")
 
@@ -194,10 +194,10 @@ def test_dependent_declared_only_with_blocked_by_is_found(write_ticket, run):
 
 
 def test_dependent_with_other_open_blockers_stays_blocked(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
     write_ticket("T-0001-b.md", id="T-0001", title="b", status="clarifying")
     write_ticket("Q-0001-c.md", id="Q-0001", title="c", status="ready")
-    d = write_ticket("F-0002-d.md", id="F-0002", title="d", status="ready-but-blocked",
+    d = write_ticket("F-0002-d.md", id="F-0002", title="d", status="ready_but_blocked",
                    blocked_by=["F-0001", "T-0001", "Q-0001"])
     before = d.read_bytes()
 
@@ -208,7 +208,7 @@ def test_dependent_with_other_open_blockers_stays_blocked(write_ticket, run):
 
 
 def test_unblocked_dependent_in_another_status_is_only_reported(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="clarifying", blocked_by=["F-0001"])
     before = b.read_bytes()
 
@@ -219,7 +219,7 @@ def test_unblocked_dependent_in_another_status_is_only_reported(write_ticket, ru
 
 
 def test_closed_dependents_are_not_reported(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     write_ticket("F-0002-b.md", id="F-0002", title="b", status="deprecated", blocked_by=["F-0001"])
 
     result = complete(run, "F-0001")
@@ -230,9 +230,9 @@ def test_closed_dependents_are_not_reported(write_ticket, run):
 
 
 def test_dependents_are_reported_sorted_by_id(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["T-0001", "F-0002"])
-    write_ticket("T-0001-b.md", id="T-0001", title="b", status="ready-but-blocked")
-    write_ticket("F-0002-c.md", id="F-0002", title="c", status="ready-but-blocked")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["T-0001", "F-0002"])
+    write_ticket("T-0001-b.md", id="T-0001", title="b", status="ready_but_blocked")
+    write_ticket("F-0002-c.md", id="F-0002", title="c", status="ready_but_blocked")
 
     result = complete(run, "F-0001")
 
@@ -240,9 +240,9 @@ def test_dependents_are_reported_sorted_by_id(write_ticket, run):
 
 
 def test_unrelated_tickets_are_never_touched(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
     # Stale status, but not a dependent of F-0001: /pm-lint's job, not ours.
-    stale = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked")
+    stale = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked")
     before = stale.read_bytes()
 
     result = complete(run, "F-0001")
@@ -253,9 +253,9 @@ def test_unrelated_tickets_are_never_touched(write_ticket, run):
 
 def test_tickets_blocked_by_the_dependent_are_not_reported(write_ticket, run):
     # Only direct dependents: F-0003 depends on F-0002, not on F-0001.
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
-    write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked", blocks=["F-0003"])
-    write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready-but-blocked")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
+    write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked", blocks=["F-0003"])
+    write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready_but_blocked")
 
     result = complete(run, "F-0001")
 
@@ -266,7 +266,7 @@ def test_tickets_blocked_by_the_dependent_are_not_reported(write_ticket, run):
 
 
 def test_question_requires_a_decision(write_ticket, run):
-    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in-progress")
+    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in_progress")
     before = q.read_bytes()
 
     result = complete(run, "Q-0001")
@@ -279,7 +279,7 @@ def test_question_requires_a_decision(write_ticket, run):
 @pytest.mark.parametrize("decision", ["PDR-0001", "ADR-0001"])
 def test_question_is_completed_with_its_decision(write_ticket, write_decision, run, decision):
     q = write_ticket("Q-0001-a.md", text=(
-        "---\nid: Q-0001\ntitle: a\ntype: question\nstatus: in-progress\n"
+        "---\nid: Q-0001\ntitle: a\ntype: question\nstatus: in_progress\n"
         "created: 2026-01-01T00:00:00+00:00\n---\n"
     ))
     write_decision(f"{decision}-x.md", id=decision, title="x", question="Q-0001")
@@ -294,7 +294,7 @@ def test_question_is_completed_with_its_decision(write_ticket, write_decision, r
 
 
 def test_decision_file_must_exist(write_ticket, run):
-    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in-progress")
+    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in_progress")
     before = q.read_bytes()
 
     result = complete(run, "Q-0001", "--decision", "ADR-0001")
@@ -305,7 +305,7 @@ def test_decision_file_must_exist(write_ticket, run):
 
 
 def test_decision_must_point_back_to_the_question(write_ticket, write_decision, run):
-    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in-progress")
+    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in_progress")
     write_decision("ADR-0001-x.md", id="ADR-0001", title="x", question="Q-0002")
     before = q.read_bytes()
 
@@ -318,7 +318,7 @@ def test_decision_must_point_back_to_the_question(write_ticket, write_decision, 
 
 @pytest.mark.parametrize("decision", ["ADR-1", "XDR-0001", "Q-0001"])
 def test_decision_id_must_be_well_formed(write_ticket, run, decision):
-    write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in-progress")
+    write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in_progress")
 
     result = complete(run, "Q-0001", "--decision", decision)
 
@@ -327,7 +327,7 @@ def test_decision_id_must_be_well_formed(write_ticket, run, decision):
 
 
 def test_decision_is_only_for_questions(write_ticket, write_decision, run):
-    a = write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="in-progress")
+    a = write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="in_progress")
     write_decision("ADR-0001-x.md", id="ADR-0001", title="x", question="F-0001")
     before = a.read_bytes()
 

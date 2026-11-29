@@ -4,7 +4,7 @@
   check <ID>   print JSON: the ticket, its acceptance criteria and open
                questions counts, and what's `missing` for it to be ready
   start <ID>   idea -> clarifying (a ticket already clarifying is unchanged)
-  ready <ID>   idea/clarifying -> ready, or ready-but-blocked if any blocker
+  ready <ID>   idea/clarifying -> ready, or ready_but_blocked if any blocker
                (from `blocked_by` or another ticket's `blocks`) is still open;
                refused unless the gate passes
 
@@ -126,7 +126,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in [("check", "report what's missing for the ticket to be ready"),
                             ("start", "move an idea to clarifying"),
-                            ("ready", "move the ticket to ready / ready-but-blocked if the gate passes")]:
+                            ("ready", "move the ticket to ready / ready_but_blocked if the gate passes")]:
         commands.add_parser(name, help=help_text).add_argument("id")
     args = parser.parse_args()
 

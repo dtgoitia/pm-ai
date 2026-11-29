@@ -64,7 +64,7 @@ def test_order_is_vision_then_decisions_then_tickets_by_id(write_ticket, write_d
 
 
 def test_tickets_of_every_status_are_included(write_ticket, run):
-    statuses = ["idea", "clarifying", "ready", "ready-but-blocked", "in-progress", "done", "deprecated"]
+    statuses = ["idea", "clarifying", "ready", "ready_but_blocked", "in_progress", "done", "deprecated"]
     for n, status in enumerate(statuses, start=1):
         write_ticket(f"F-000{n}-x.md", id=f"F-000{n}", title="x", type="feature", status=status)
 

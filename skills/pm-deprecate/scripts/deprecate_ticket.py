@@ -7,7 +7,7 @@
                            set `status: deprecated` and `deprecated: <now>`;
                            with X, write `superseded_by: [X]` on the ticket and
                            `supersedes: [ID]` on X; then re-derive `ready` /
-                           `ready-but-blocked` for the ticket's open dependents
+                           `ready_but_blocked` for the ticket's open dependents
                            and list them for review
   relink <DEP> <ID> <X>    move DEP's blocker from ID to X, on every side
   unlink <DEP> <ID>        drop DEP's blocker ID, on both sides
@@ -112,7 +112,7 @@ class Product:
                 if d in self.graph.by_id and self.graph.by_id[d].status not in CLOSED]
 
     def rederive(self, ticket: Ticket) -> str:
-        """Re-derive `ready` / `ready-but-blocked` for `ticket` and describe it for review."""
+        """Re-derive `ready` / `ready_but_blocked` for `ticket` and describe it for review."""
         if ticket.status in (READY, BLOCKED):
             status = BLOCKED if self.graph.open_blockers(ticket.id) else READY
             if status != ticket.status:

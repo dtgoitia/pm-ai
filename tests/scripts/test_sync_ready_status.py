@@ -1,6 +1,6 @@
-"""sync_ready_status.py: switch tickets between `ready` and `ready-but-blocked`.
+"""sync_ready_status.py: switch tickets between `ready` and `ready_but_blocked`.
 
-A ticket is `ready-but-blocked` while at least one of its blockers is neither
+A ticket is `ready_but_blocked` while at least one of its blockers is neither
 `done` nor `deprecated`. A blocker is declared either on the blocked ticket
 (`blocked_by`) or on the blocker itself (`blocks`).
 """
@@ -8,7 +8,7 @@ A ticket is `ready-but-blocked` while at least one of its blockers is neither
 import pytest
 
 SCRIPT = "sync_ready_status.py"
-OPEN = ["idea", "clarifying", "ready", "ready-but-blocked", "in-progress"]
+OPEN = ["idea", "clarifying", "ready", "ready_but_blocked", "in_progress"]
 CLOSED = ["done", "deprecated"]
 
 
@@ -16,12 +16,12 @@ def status_of(path) -> str:
     return next(line for line in path.read_text().splitlines() if line.startswith("status:"))
 
 
-# --- ready -> ready-but-blocked ------------------------------------------------
+# --- ready -> ready_but_blocked ------------------------------------------------
 
 
 @pytest.mark.parametrize("blocker_status", OPEN)
 def test_ready_with_open_blocker_becomes_blocked(write_ticket, run, blocker_status):
-    if blocker_status == "ready-but-blocked":
+    if blocker_status == "ready_but_blocked":
         # Give F-0001 an open blocker of its own, so its status is consistent.
         write_ticket("Q-0001-z.md", id="Q-0001", title="z", status="idea", blocks=["F-0001"])
     write_ticket("F-0001-a.md", id="F-0001", title="a", status=blocker_status, blocks=["F-0002"])
@@ -30,26 +30,26 @@ def test_ready_with_open_blocker_becomes_blocked(write_ticket, run, blocker_stat
     result = run(SCRIPT)
 
     assert result.returncode == 0, result.stderr
-    assert status_of(b) == "status: ready-but-blocked"
-    assert result.stdout.splitlines() == [f"updated: F-0002 ready -> ready-but-blocked ({b})"]
+    assert status_of(b) == "status: ready_but_blocked"
+    assert result.stdout.splitlines() == [f"updated: F-0002 ready -> ready_but_blocked ({b})"]
 
 
 def test_blocker_declared_only_with_blocks(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready")
 
     run(SCRIPT)
 
-    assert status_of(b) == "status: ready-but-blocked"
+    assert status_of(b) == "status: ready_but_blocked"
 
 
 def test_blocker_declared_only_with_blocked_by(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
     b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready", blocked_by=["F-0001"])
 
     run(SCRIPT)
 
-    assert status_of(b) == "status: ready-but-blocked"
+    assert status_of(b) == "status: ready_but_blocked"
 
 
 def test_one_open_blocker_among_closed_ones_still_blocks(write_ticket, run):
@@ -61,26 +61,26 @@ def test_one_open_blocker_among_closed_ones_still_blocks(write_ticket, run):
 
     run(SCRIPT)
 
-    assert status_of(d) == "status: ready-but-blocked"
+    assert status_of(d) == "status: ready_but_blocked"
 
 
-# --- ready-but-blocked -> ready ------------------------------------------------
+# --- ready_but_blocked -> ready ------------------------------------------------
 
 
 @pytest.mark.parametrize("blocker_status", CLOSED)
 def test_blocked_with_closed_blockers_becomes_ready(write_ticket, run, blocker_status):
     write_ticket("F-0001-a.md", id="F-0001", title="a", status=blocker_status, blocks=["F-0002"])
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked", blocked_by=["F-0001"])
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked", blocked_by=["F-0001"])
 
     result = run(SCRIPT)
 
     assert result.returncode == 0, result.stderr
     assert status_of(b) == "status: ready"
-    assert result.stdout.splitlines() == [f"updated: F-0002 ready-but-blocked -> ready ({b})"]
+    assert result.stdout.splitlines() == [f"updated: F-0002 ready_but_blocked -> ready ({b})"]
 
 
 def test_blocked_without_any_blockers_becomes_ready(write_ticket, run):
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked", blocked_by=[])
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked", blocked_by=[])
 
     run(SCRIPT)
 
@@ -92,7 +92,7 @@ def test_blocked_without_any_blockers_becomes_ready(write_ticket, run):
 
 @pytest.mark.parametrize(
     ("status", "blocker_status"),
-    [("ready", "done"), ("ready", "deprecated"), ("ready-but-blocked", "in-progress")],
+    [("ready", "done"), ("ready", "deprecated"), ("ready_but_blocked", "in_progress")],
 )
 def test_correct_status_is_left_untouched(write_ticket, run, status, blocker_status):
     write_ticket("F-0001-a.md", id="F-0001", title="a", status=blocker_status, blocks=["F-0002"])
@@ -117,9 +117,9 @@ def test_ready_without_blockers_is_left_untouched(write_ticket, run):
     assert a.read_bytes() == before
 
 
-@pytest.mark.parametrize("status", ["idea", "clarifying", "in-progress", "done", "deprecated"])
+@pytest.mark.parametrize("status", ["idea", "clarifying", "in_progress", "done", "deprecated"])
 def test_other_statuses_are_never_changed(write_ticket, run, status):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     b = write_ticket("F-0002-b.md", id="F-0002", title="b", status=status, blocked_by=["F-0001"])
     before = b.read_bytes()
 
@@ -131,7 +131,7 @@ def test_other_statuses_are_never_changed(write_ticket, run, status):
 
 def test_tickets_without_status_are_ignored(write_ticket, run):
     a = write_ticket("F-0001-a.md", id="F-0001", title="a", blocked_by=["F-0002"])
-    write_ticket("F-0002-b.md", id="F-0002", title="b", status="in-progress")
+    write_ticket("F-0002-b.md", id="F-0002", title="b", status="in_progress")
     before = a.read_bytes()
 
     assert run(SCRIPT).returncode == 0
@@ -147,7 +147,7 @@ def test_only_the_status_value_changes(write_ticket, run):
         "id: F-0002\n"
         "title: b\n"
         "type: feature\n"
-        'status: "ready"   # idea | clarifying | ready | ready-but-blocked | ...\n'
+        'status: "ready"   # idea | clarifying | ready | ready_but_blocked | ...\n'
         "blocked_by:\n"
         "  - F-0001\n"
         "---\n"
@@ -156,18 +156,18 @@ def test_only_the_status_value_changes(write_ticket, run):
         "\n"
         "status: ready\n"  # body text that looks like frontmatter must not change
     )
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
     b = write_ticket("F-0002-b.md", text=text)
 
     run(SCRIPT)
 
-    assert b.read_text() == text.replace('status: "ready"', 'status: "ready-but-blocked"', 1)
+    assert b.read_text() == text.replace('status: "ready"', 'status: "ready_but_blocked"', 1)
 
 
 def test_second_run_changes_nothing(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready", blocked_by=["F-0001"])
-    write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready-but-blocked")
+    write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready_but_blocked")
 
     first = run(SCRIPT)
     second = run(SCRIPT)
@@ -177,7 +177,7 @@ def test_second_run_changes_nothing(write_ticket, run):
 
 
 def test_output_is_sorted_by_id(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["T-0001", "F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["T-0001", "F-0002"])
     write_ticket("T-0001-c.md", id="T-0001", title="c", status="ready")
     write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready")
 
@@ -187,40 +187,40 @@ def test_output_is_sorted_by_id(write_ticket, run):
 
 
 def test_chain_only_unblocks_tickets_whose_blockers_are_closed(write_ticket, run):
-    # A (done) blocks B (ready-but-blocked) blocks C (ready-but-blocked).
+    # A (done) blocks B (ready_but_blocked) blocks C (ready_but_blocked).
     # B becomes ready, but `ready` is still open, so C stays blocked.
     write_ticket("F-0001-a.md", id="F-0001", title="a", status="done", blocks=["F-0002"])
-    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready-but-blocked",
+    b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready_but_blocked",
                    blocked_by=["F-0001"], blocks=["F-0003"])
-    c = write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready-but-blocked", blocked_by=["F-0002"])
+    c = write_ticket("F-0003-c.md", id="F-0003", title="c", status="ready_but_blocked", blocked_by=["F-0002"])
 
     run(SCRIPT)
 
     assert status_of(b) == "status: ready"
-    assert status_of(c) == "status: ready-but-blocked"
+    assert status_of(c) == "status: ready_but_blocked"
 
 
 def test_block_list_syntax_is_understood(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress")
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress")
     b = write_ticket("F-0002-b.md", text="---\nid: F-0002\nstatus: ready\nblocked_by:\n  - F-0001\n---\n")
 
     run(SCRIPT)
 
-    assert status_of(b) == "status: ready-but-blocked"
+    assert status_of(b) == "status: ready_but_blocked"
 
 
 # --- options / errors -------------------------------------------------------------
 
 
 def test_dry_run_reports_without_writing(write_ticket, run):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in-progress", blocks=["F-0002"])
+    write_ticket("F-0001-a.md", id="F-0001", title="a", status="in_progress", blocks=["F-0002"])
     b = write_ticket("F-0002-b.md", id="F-0002", title="b", status="ready", blocked_by=["F-0001"])
     before = b.read_bytes()
 
     result = run(SCRIPT, "--dry-run")
 
     assert result.returncode == 0
-    assert result.stdout.splitlines() == [f"would update: F-0002 ready -> ready-but-blocked ({b})"]
+    assert result.stdout.splitlines() == [f"would update: F-0002 ready -> ready_but_blocked ({b})"]
     assert b.read_bytes() == before
 
 

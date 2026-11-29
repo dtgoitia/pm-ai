@@ -6,7 +6,7 @@ status: idea
 created: 2026-11-25T19:45:48+01:00
 related_to: []
 blocks: [F-0018]
-blocked_by: [F-0012, Q-0015]
+blocked_by: [F-0012, F-0021, Q-0015]
 supersedes: []
 superseded_by: []
 ---
@@ -19,7 +19,7 @@ An implementation can match its proposal and still not satisfy the product ticke
 
 A "verify product" skill makes sure the current implementation satisfies the **acceptance criteria** of the product ticket.
 
-- Records any misalignment between the current implementation and the acceptance criteria in **Product verification notes**.
+- Records any misalignment between the current implementation and the acceptance criteria in **Product verification notes**, or an explicit "No errors found" when there is none (PDR-0007).
 
 ## Acceptance criteria
 

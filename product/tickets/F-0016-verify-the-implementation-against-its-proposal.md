@@ -19,7 +19,7 @@ After implementing, the code may not match the proposed implementation.
 
 A "verify implementation" skill cross-references the current implementation with the **Proposed implementation**.
 
-- Records any misalignment between the current implementation and the proposed one in **Implementation verification notes**.
+- Records any misalignment between the current implementation and the proposed one in **Implementation verification notes**, or an explicit "No errors found" when there is none (PDR-0007).
 
 ## Acceptance criteria
 

@@ -47,6 +47,6 @@ Guides the user through refining an `idea` or `clarifying` ticket in `product/ti
    python3 <skill-base-dir>/scripts/refine_ticket.py ready <ID>
    ```
 
-   It sets `ready`, or `ready-but-blocked` if one of its blockers is still open (it names them). Never set either status by hand. If the user doesn't approve, leave the ticket `clarifying` and note what's left in `## Open questions`.
+   It sets `ready`, or `ready_but_blocked` if one of its blockers is still open (it names them). Never set either status by hand. If the user doesn't approve, leave the ticket `clarifying` and note what's left in `## Open questions`.
 
 6. **Summarize** the ticket's status and what changed, and what's still open if it isn't ready.

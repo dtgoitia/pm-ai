@@ -2,8 +2,10 @@
 id: Q-0013
 title: What do the verified statuses mean when misalignments were found?
 type: question
-status: idea
+status: done
 created: 2026-11-25T19:45:48+01:00
+completed: 2026-11-29T17:41:53+01:00
+decision: PDR-0007
 related_to: []
 blocks: [F-0012]
 blocked_by: []

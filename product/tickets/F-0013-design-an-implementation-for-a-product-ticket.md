@@ -6,7 +6,7 @@ status: idea
 created: 2026-11-25T19:45:48+01:00
 related_to: []
 blocks: [F-0018]
-blocked_by: [F-0012]
+blocked_by: [F-0012, F-0021]
 supersedes: []
 superseded_by: []
 ---

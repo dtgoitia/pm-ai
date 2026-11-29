@@ -55,7 +55,7 @@ def test_decision_pointing_to_a_non_question(write_ticket, write_decision, run):
 
 
 def test_question_not_pointing_back(write_ticket, write_decision, run):
-    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in-progress")
+    q = write_ticket("Q-0001-a.md", id="Q-0001", title="a", type="question", status="in_progress")
     write_decision("ADR-0001-x.md", id="ADR-0001", title="x", question="Q-0001")
 
     result = run(SCRIPT)

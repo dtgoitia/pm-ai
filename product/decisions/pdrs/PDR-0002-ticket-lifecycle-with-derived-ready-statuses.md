@@ -11,11 +11,11 @@ Tickets start as vague ideas and must be clarified before an agent can build the
 
 ## Decision
 
-Statuses: `idea` → `clarifying` → `ready` / `ready-but-blocked` → `in-progress` → `done`, and `deprecated` from any status.
+Statuses: `idea` → `clarifying` → `ready` / `ready_but_blocked` → `in_progress` → `done`, and `deprecated` from any status.
 
 - A ticket is `ready` when its problem and proposed behaviour are written, it has acceptance criteria and no open questions, and the user approved it.
-- `ready` and `ready-but-blocked` are derived: a ticket is `ready-but-blocked` while any blocker is neither `done` nor `deprecated`. Skills never choose between them by hand.
-- `in-progress` doubles as a claim, so concurrent agents never pick the same ticket.
+- `ready` and `ready_but_blocked` are derived: a ticket is `ready_but_blocked` while any blocker is neither `done` nor `deprecated`. Skills never choose between them by hand.
+- `in_progress` doubles as a claim, so concurrent agents never pick the same ticket.
 - `done` and `deprecated` record a timestamp (`completed`, `deprecated`).
 
 ## Consequences
@@ -27,3 +27,4 @@ Statuses: `idea` → `clarifying` → `ready` / `ready-but-blocked` → `in-prog
 ## Notes / history
 
 - 2026-11-25: backfilled from the implementation at commit 9f29fd1 (the skills predate the product directory).
+- 2026-11-29: statuses switched from hyphens to underscores (`ready-but-blocked` → `ready_but_blocked`, `in-progress` → `in_progress`).

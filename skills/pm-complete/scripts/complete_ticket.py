@@ -3,7 +3,7 @@
 
   check <ID>     print the ticket and its open blockers as JSON
   complete <ID>  set `status: done` and `completed: <now>` (and `decision:`
-                 for questions), then re-derive `ready` / `ready-but-blocked`
+                 for questions), then re-derive `ready` / `ready_but_blocked`
                  for the ticket's direct dependents and report on each of them
 
 Blockers and dependents come from both sides of a relationship: `blocked_by`

@@ -2,7 +2,7 @@
 
   check <ID>   JSON report: sections and what's missing to be ready
   start <ID>   idea -> clarifying (clarifying stays)
-  ready <ID>   clarifying/idea -> ready or ready-but-blocked, only if the
+  ready <ID>   clarifying/idea -> ready or ready_but_blocked, only if the
                gate passes: Problem and Proposed behaviour filled in, at least
                one acceptance criterion, no open questions
 
@@ -127,7 +127,7 @@ def test_open_questions_block_ready(write_ticket, run, questions, count):
     assert result["missing"] == [f"`## Open questions` lists {count} open question(s)"]
 
 
-@pytest.mark.parametrize("status", ["ready", "ready-but-blocked", "in-progress", "done", "deprecated"])
+@pytest.mark.parametrize("status", ["ready", "ready_but_blocked", "in_progress", "done", "deprecated"])
 def test_check_reports_tickets_that_cannot_be_refined(write_ticket, run, status):
     write(write_ticket, status=status, **COMPLETE)
 
@@ -166,7 +166,7 @@ def test_start_keeps_clarifying(write_ticket, run):
     assert a.read_bytes() == before
 
 
-@pytest.mark.parametrize("status", ["ready", "ready-but-blocked", "in-progress", "done", "deprecated"])
+@pytest.mark.parametrize("status", ["ready", "ready_but_blocked", "in_progress", "done", "deprecated"])
 def test_start_refuses_other_statuses(write_ticket, run, status):
     a = write(write_ticket, status=status)
     before = a.read_bytes()
@@ -196,13 +196,13 @@ def test_ready_when_the_gate_passes(write_ticket, run, status):
 def test_ready_but_blocked_when_a_blocker_is_open(write_ticket, run):
     a = write(write_ticket, extra="blocked_by: [Q-0001]\n", **COMPLETE)
     write_ticket("Q-0001-q.md", id="Q-0001", title="q", type="question", status="clarifying")
-    write_ticket("T-0001-t.md", id="T-0001", title="t", type="technical", status="in-progress", blocks=["F-0001"])
+    write_ticket("T-0001-t.md", id="T-0001", title="t", type="technical", status="in_progress", blocks=["F-0001"])
 
     result = run(SCRIPT, "ready", "F-0001")
 
     assert result.returncode == 0, result.stderr
-    assert status_of(a) == "ready-but-blocked"
-    assert result.stdout.splitlines() == [f"status: F-0001 clarifying -> ready-but-blocked, by Q-0001, T-0001 ({a})"]
+    assert status_of(a) == "ready_but_blocked"
+    assert result.stdout.splitlines() == [f"status: F-0001 clarifying -> ready_but_blocked, by Q-0001, T-0001 ({a})"]
 
 
 def test_ready_with_closed_blockers(write_ticket, run):
@@ -229,7 +229,7 @@ def test_ready_refused_when_the_gate_fails(write_ticket, run):
     assert a.read_bytes() == before
 
 
-@pytest.mark.parametrize("status", ["ready", "ready-but-blocked", "in-progress", "done", "deprecated"])
+@pytest.mark.parametrize("status", ["ready", "ready_but_blocked", "in_progress", "done", "deprecated"])
 def test_ready_refuses_other_statuses(write_ticket, run, status):
     a = write(write_ticket, status=status, **COMPLETE)
     before = a.read_bytes()

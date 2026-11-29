@@ -4,7 +4,7 @@
   deprecate <ID> [--superseded-by X]
                                  `status: deprecated` + `deprecated: <now>`; links X with
                                  supersedes / superseded_by on both sides; re-derives the
-                                 dependents' ready / ready-but-blocked and lists them
+                                 dependents' ready / ready_but_blocked and lists them
   relink <DEP> <ID> <X>          move DEP's blocker from ID to X, on both sides
   unlink <DEP> <ID>              drop DEP's blocker ID, on both sides
 """
@@ -35,7 +35,7 @@ def deprecate(run, ticket_id, *args):
 
 def test_check_reports_ticket_replacements_and_open_dependents(write_ticket, run):
     a = ticket(write_ticket, "F-0001", status="done", blocks=["F-0002"], superseded_by=["F-0009"])
-    b = ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
+    b = ticket(write_ticket, "F-0002", status="ready_but_blocked", blocked_by=["F-0001"])
     c = ticket(write_ticket, "F-0003", status="idea", blocked_by=["F-0001"])
     ticket(write_ticket, "F-0004", status="done", blocked_by=["F-0001"])  # closed: not listed
     ticket(write_ticket, "F-0009", status="ready", supersedes=["F-0001"])
@@ -51,7 +51,7 @@ def test_check_reports_ticket_replacements_and_open_dependents(write_ticket, run
         "path": str(a),
         "superseded_by": ["F-0009"],
         "dependents": [
-            {"id": "F-0002", "title": "title F-0002", "type": "feature", "status": "ready-but-blocked",
+            {"id": "F-0002", "title": "title F-0002", "type": "feature", "status": "ready_but_blocked",
              "path": str(b)},
             {"id": "F-0003", "title": "title F-0003", "type": "feature", "status": "idea", "path": str(c)},
         ],
@@ -101,7 +101,7 @@ def test_deprecated_timestamp_goes_after_created_or_status(write_ticket, run, te
     assert a.read_text() == expected
 
 
-@pytest.mark.parametrize("status", ["idea", "clarifying", "ready", "ready-but-blocked", "in-progress", "done"])
+@pytest.mark.parametrize("status", ["idea", "clarifying", "ready", "ready_but_blocked", "in_progress", "done"])
 def test_any_status_but_deprecated_can_be_deprecated(write_ticket, run, status):
     a = ticket(write_ticket, "F-0001", status=status)
 
@@ -193,9 +193,9 @@ def test_invalid_replacements_are_refused(write_ticket, run, replacement, code, 
 
 
 def test_dependents_are_re_derived_and_listed(write_ticket, run):
-    ticket(write_ticket, "F-0001", status="in-progress", blocks=["F-0002"])
-    b = ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
-    c = ticket(write_ticket, "F-0003", status="ready-but-blocked", blocked_by=["F-0001", "F-0008"])
+    ticket(write_ticket, "F-0001", status="in_progress", blocks=["F-0002"])
+    b = ticket(write_ticket, "F-0002", status="ready_but_blocked", blocked_by=["F-0001"])
+    c = ticket(write_ticket, "F-0003", status="ready_but_blocked", blocked_by=["F-0001", "F-0008"])
     d = ticket(write_ticket, "F-0004", status="clarifying", blocked_by=["F-0001"])
     ticket(write_ticket, "F-0005", status="done", blocked_by=["F-0001"])
     ticket(write_ticket, "F-0008", status="idea")
@@ -203,12 +203,12 @@ def test_dependents_are_re_derived_and_listed(write_ticket, run):
     result = deprecate(run, "F-0001")
 
     assert result.stdout.splitlines()[1:] == [
-        f"dependent: F-0002 ready-but-blocked -> ready ({b})",
-        f"dependent: F-0003 (status: ready-but-blocked) ({c})",
+        f"dependent: F-0002 ready_but_blocked -> ready ({b})",
+        f"dependent: F-0003 (status: ready_but_blocked) ({c})",
         f"dependent: F-0004 (status: clarifying) ({d})",
     ]
     assert fm(b)["status"] == "ready"
-    assert fm(c)["status"] == "ready-but-blocked"
+    assert fm(c)["status"] == "ready_but_blocked"
 
 
 # --- relink / unlink -------------------------------------------------------------------------
@@ -226,7 +226,7 @@ def test_relink_moves_the_blocker_on_all_sides(write_ticket, run):
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
         "relinked: F-0002 blocked_by F-0001 -> F-0009",
-        f"dependent: F-0002 ready -> ready-but-blocked ({b})",
+        f"dependent: F-0002 ready -> ready_but_blocked ({b})",
     ]
     assert fm(a)["blocks"] == ["F-0003"]
     assert fm(b)["blocked_by"] == ["F-0009"]
@@ -269,15 +269,15 @@ def test_invalid_relinks_are_refused(write_ticket, run, args, code, message):
 
 
 def test_unlink_drops_the_blocker_on_both_sides(write_ticket, run):
-    a = ticket(write_ticket, "F-0001", status="in-progress", blocks=["F-0002"])
-    b = ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
+    a = ticket(write_ticket, "F-0001", status="in_progress", blocks=["F-0002"])
+    b = ticket(write_ticket, "F-0002", status="ready_but_blocked", blocked_by=["F-0001"])
 
     result = run(SCRIPT, "unlink", "F-0002", "F-0001")
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
         "unlinked: F-0002 blocked_by F-0001",
-        f"dependent: F-0002 ready-but-blocked -> ready ({b})",
+        f"dependent: F-0002 ready_but_blocked -> ready ({b})",
     ]
     assert fm(a)["blocks"] == []
     assert fm(b)["blocked_by"] == []

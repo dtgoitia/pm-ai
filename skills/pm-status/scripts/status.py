@@ -3,15 +3,15 @@
 
 Tickets are grouped by their `status` field as written; tickets with any other
 status (idea, clarifying, done, deprecated) are left out, as are files with
-no `id`. The script never writes files: stale `ready` / `ready-but-blocked`
+no `id`. The script never writes files: stale `ready` / `ready_but_blocked`
 statuses are /pm-lint's concern.
 
 Prints JSON:
   ready        `ready` tickets, in the order /pm-next picks them (most open work
                unblocked first, then oldest `created`, then lowest ID), with
                `unblocks`: the open tickets they unblock, directly or transitively
-  in_progress  `in-progress` tickets, by ID
-  blocked      `ready-but-blocked` tickets, by ID, with `open_blockers`
+  in_progress  `in_progress` tickets, by ID
+  blocked      `ready_but_blocked` tickets, by ID, with `open_blockers`
                (id, title, type, status; unknown IDs have null fields)
 """
 
@@ -26,7 +26,7 @@ from pm_graph import Graph  # noqa: E402
 from pm_tickets import Ticket, load_tickets  # noqa: E402
 from sync_ready_status import BLOCKED, READY  # noqa: E402
 
-IN_PROGRESS = "in-progress"
+IN_PROGRESS = "in_progress"
 
 
 def entry(ticket: Ticket, **extra) -> dict:

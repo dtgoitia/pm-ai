@@ -1,6 +1,6 @@
 ---
 name: pm-next
-description: Pick the next unblocked, ready product ticket (feature or technical), claim it by moving it to in-progress, brief the task from the ticket and its related tickets and decisions, and start implementing it. Use when the user runs /pm-next or asks what to work on next, or for the next ticket/task to pick up.
+description: Pick the next unblocked, ready product ticket (feature or technical), claim it by moving it to in_progress, brief the task from the ticket and its related tickets and decisions, and start implementing it. Use when the user runs /pm-next or asks what to work on next, or for the next ticket/task to pick up.
 ---
 
 # pm-next
@@ -15,7 +15,7 @@ Picks the next ticket to implement from `product/tickets/` and starts working on
    python3 <skill-base-dir>/scripts/next_ticket.py
    ```
 
-   It prints JSON and, if it picked a ticket, has already set its `status: in-progress`, so other agents won't pick it too. Never choose or claim a ticket by hand; the script decides deterministically:
+   It prints JSON and, if it picked a ticket, has already set its `status: in_progress`, so other agents won't pick it too. Never choose or claim a ticket by hand; the script decides deterministically:
    - **candidates:** features and technical tickets that are `ready` and whose blockers are all `done` or `deprecated`. Questions are never picked, since people answer them.
    - **order:** the candidate that unblocks the most open tickets (directly or transitively) comes first, then the oldest `created`, then the lowest ID.
 

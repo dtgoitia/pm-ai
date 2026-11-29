@@ -3,7 +3,7 @@
 `A blocks B` is written as `blocks: [B]` on A and `blocked_by: [A]` on B (and
 likewise for supersedes / superseded_by; related_to is symmetric). Self links,
 unknown IDs and cycles are refused. A blocking change re-derives `ready` /
-`ready-but-blocked` for the blocked ticket.
+`ready_but_blocked` for the blocked ticket.
 """
 
 import pytest
@@ -202,15 +202,15 @@ def test_remove_missing_relation_is_unchanged(write_ticket, run):
 
 
 def test_blocking_a_ready_ticket_makes_it_ready_but_blocked(write_ticket, run):
-    ticket(write_ticket, "F-0001", status="in-progress")
+    ticket(write_ticket, "F-0001", status="in_progress")
     b = ticket(write_ticket, "F-0002", status="ready")
 
     result = run(SCRIPT, "add", "F-0001", "blocks", "F-0002")
 
-    assert fm(b)["status"] == "ready-but-blocked"
+    assert fm(b)["status"] == "ready_but_blocked"
     assert result.stdout.splitlines() == [
         "added: F-0001 blocks F-0002",
-        f"status: F-0002 ready -> ready-but-blocked ({b})",
+        f"status: F-0002 ready -> ready_but_blocked ({b})",
     ]
 
 
@@ -225,18 +225,18 @@ def test_blocked_by_a_closed_ticket_stays_ready(write_ticket, run):
 
 
 def test_removing_the_last_open_blocker_makes_it_ready(write_ticket, run):
-    ticket(write_ticket, "F-0001", status="in-progress", blocks=["F-0002"])
-    b = ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
+    ticket(write_ticket, "F-0001", status="in_progress", blocks=["F-0002"])
+    b = ticket(write_ticket, "F-0002", status="ready_but_blocked", blocked_by=["F-0001"])
 
     result = run(SCRIPT, "remove", "F-0001", "blocks", "F-0002")
 
     assert fm(b)["status"] == "ready"
-    assert result.stdout.splitlines()[-1] == f"status: F-0002 ready-but-blocked -> ready ({b})"
+    assert result.stdout.splitlines()[-1] == f"status: F-0002 ready_but_blocked -> ready ({b})"
 
 
-@pytest.mark.parametrize("status", ["idea", "clarifying", "in-progress"])
+@pytest.mark.parametrize("status", ["idea", "clarifying", "in_progress"])
 def test_other_statuses_are_left_alone(write_ticket, run, status):
-    ticket(write_ticket, "F-0001", status="in-progress")
+    ticket(write_ticket, "F-0001", status="in_progress")
     b = ticket(write_ticket, "F-0002", status=status)
 
     result = run(SCRIPT, "add", "F-0001", "blocks", "F-0002")

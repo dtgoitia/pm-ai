@@ -12,11 +12,11 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
 - [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
 - [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
-  - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready-but-blocked`) once the user approves it
+  - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready_but_blocked`) once the user approves it
   - a ticket is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
   - adds and removes relationships between tickets on both sides at once (`scripts/relate.py`), refusing cycles
 - [`pm-next`](./skills/pm-next/): pick next unblocked ready ticket for an agent
-  - claims it by moving it to `in-progress`, so concurrent agents never pick the same ticket
+  - claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
   - prefers the ticket that unblocks the most open work, then the oldest
   - picks features and technical tickets only: questions are answered by people
 - [`pm-complete`](./skills/pm-complete/): marks a product ticket as done, unblocks dependents
@@ -33,7 +33,7 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - detect cyclic dependencies
   - detect contradictory dependencies
   - check questions and their decision records point at each other
-  - switch tickets between `ready` and `ready-but-blocked` as their blockers change
+  - switch tickets between `ready` and `ready_but_blocked` as their blockers change
 - [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
   - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
@@ -61,25 +61,25 @@ Represents a product-related unit.
 2. `clarifying`: a unit still in the process of being explored
 3. either:
    - `ready`: a unit ready to be implemented
-   - `ready-but-blocked`: a unit that would be ready, but at least one of its blockers is neither `done` nor `deprecated`
-4. `in-progress`: a unit in the process of being built -- see [implementation ticket lifecycle](#implementation-ticket-lifecycle)
+   - `ready_but_blocked`: a unit that would be ready, but at least one of its blockers is neither `done` nor `deprecated`
+4. `in_progress`: a unit in the process of being built -- see [implementation ticket lifecycle](#implementation-ticket-lifecycle)
 5. `done`: a deployed unit
 6. `deprecated`: the unit is no longer deployed
 
-`ready` and `ready-but-blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked ticket (`blocked_by`) or on the blocker (`blocks`).
+`ready` and `ready_but_blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked ticket (`blocked_by`) or on the blocker (`blocks`).
 
 #### Implementation ticket lifecycle
 
-1. `designing-implementation`: the desired implementation to satisfy the acceptance of the product ticket is not clear yet, working on it
-2. `implementation-designed`: the desired implementation is clear and ready to be tasked-up
-3. `tasking-up`: started preparing the tasks to transition from the current implementation to the chosen implementation
-4. `tasked-up`: the tasks to transition from the current implementation to the chosen implementation are ready
+1. `designing_implementation`: the desired implementation to satisfy the acceptance of the product ticket is not clear yet, working on it
+2. `implementation_designed`: the desired implementation is clear and ready to be tasked_up
+3. `tasking_up`: started preparing the tasks to transition from the current implementation to the chosen implementation
+4. `tasked_up`: the tasks to transition from the current implementation to the chosen implementation are ready
 5. `implementing`: started executing tasks
 6. `implemented`: all tasks are completed
-7. `verifying-implementation`: started checking that the current implementation matches the chosen implementation
-8. `implementation-verified`: successfully verified that the current implementation matches the chosen implementation
-9. `verifying-product`: started checking that the current implementation satisfies the acceptance criteria of the product ticket
-10. `product-verified`: successfully verified that the current implementation satisfies the acceptance criteria of the product ticket
+7. `verifying_implementation`: started checking that the current implementation matches the chosen implementation
+8. `implementation_verified`: finished checking that the current implementation matches the chosen implementation, whatever the outcome; the outcome (errors found, or "No errors found") is in the implementation verification notes
+9. `verifying_product`: started checking that the current implementation satisfies the acceptance criteria of the product ticket
+10. `product_verified`: finished checking that the current implementation satisfies the acceptance criteria of the product ticket, whatever the outcome; the outcome (errors found, or "No errors found") is in the product verification notes
 
 ```mermaid
 stateDiagram-v2
@@ -127,7 +127,7 @@ stateDiagram-v2
 ### Frontmatter possible values
 
 - `type`: feature | technical | question
-- `status`: idea | clarifying | ready | ready-but-blocked | in-progress | done | deprecated
+- `status`: idea | clarifying | ready | ready_but_blocked | in_progress | done | deprecated
 - `related_to`: IDs of other tickets
 - `blocks`: IDs of other tickets
 - `blocked_by`: IDs of other tickets

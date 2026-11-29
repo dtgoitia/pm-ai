@@ -1,6 +1,6 @@
 ---
 name: pm-lint
-description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, stale `ready` / `ready-but-blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
+description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, stale `ready` / `ready_but_blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
 ---
 
 # pm-lint
@@ -68,6 +68,6 @@ Detects inconsistencies in `product/tickets/` and in the decision records (PDRs 
    python3 <skill-base-dir>/scripts/sync_ready_status.py --dry-run
    ```
 
-   It runs the repository's shared `scripts/sync_ready_status.py`. A ticket is `ready-but-blocked` while at least one of its blockers (from its `blocked_by` or another ticket's `blocks`) is neither `done` nor `deprecated`, and `ready` otherwise; no other status is touched. The fix is deterministic, so show the user the planned changes and apply them by running the script without `--dry-run`.
+   It runs the repository's shared `scripts/sync_ready_status.py`. A ticket is `ready_but_blocked` while at least one of its blockers (from its `blocked_by` or another ticket's `blocks`) is neither `done` nor `deprecated`, and `ready` otherwise; no other status is touched. The fix is deterministic, so show the user the planned changes and apply them by running the script without `--dry-run`.
 
 6. **Summarize** what was found and what was fixed.

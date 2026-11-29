@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Switch tickets between `ready` and `ready-but-blocked` based on their blockers.
+"""Switch tickets between `ready` and `ready_but_blocked` based on their blockers.
 
-A ticket is `ready-but-blocked` while at least one of its blockers is neither
+A ticket is `ready_but_blocked` while at least one of its blockers is neither
 `done` nor `deprecated`, and `ready` otherwise. A blocker is declared either
 on the blocked ticket (`blocked_by`) or on the blocker (`blocks`); both sides
 count. Tickets with any other status are never changed.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pm_tickets import Ticket, load_tickets, set_field
 
-READY, BLOCKED = "ready", "ready-but-blocked"
+READY, BLOCKED = "ready", "ready_but_blocked"
 CLOSED = {"done", "deprecated"}
 
 

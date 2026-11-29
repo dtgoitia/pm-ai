@@ -19,7 +19,7 @@ superseded_by: []
 
 To decide:
 
-- Does the product ticket stay `in-progress` for the whole loop?
+- Does the product ticket stay `in_progress` for the whole loop?
 - Are `technical` tickets in scope, as well as features?
 - Can design implementation capture question tickets when it finds the product spec ambiguous, instead of only asking the user?
 

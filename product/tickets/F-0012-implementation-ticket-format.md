@@ -2,7 +2,7 @@
 id: F-0012
 title: Implementation ticket format
 type: feature
-status: idea
+status: ready
 created: 2026-11-25T19:45:48+01:00
 related_to: [Q-0011]
 blocks: [F-0013, F-0014, F-0016, F-0017]
@@ -17,7 +17,7 @@ Turning a product ticket into code needs a working document that bridges the tra
 
 ## Proposed behaviour
 
-An implementation ticket, one per product ticket being implemented. It is ephemeral: deleted once the product ticket is implemented.
+An implementation ticket, one per product ticket being implemented (PDR-0006), stored at `product/implementations/<product-ticket-id>.md` (ADR-0006). It is ephemeral: deleted once the product ticket is implemented.
 
 - **Metadata:**
   - `product_ticket`: the ID of the product ticket it implements
@@ -32,13 +32,18 @@ An implementation ticket, one per product ticket being implemented. It is epheme
     - `implementation_verified`
     - `verifying_product`
     - `product_verified`
+
+    `verifying_*` means that verification has started; `*_verified` means it is complete, whatever its outcome (PDR-0007).
 - **Sections:**
-  - **Proposed implementation:** includes deterministic checks that verify the product ticket's acceptance criteria
-  - **Tasks**
-  - **Implementation verification notes**
-  - **Product verification notes**
+  - **Proposed implementation:** the target state, plus the deterministic checks. Each check is a command that passes when it exits 0 and names the acceptance criterion ID it covers. Every criterion is covered by at least one check, or is marked as not deterministically checkable (PDR-0008).
+  - **Tasks:** a numbered checklist (`- [ ] 1. …`). Numbers are never reused (PDR-0009).
+  - **Implementation verification notes** / **Product verification notes:** the errors found, or "No errors found". Empty means no outcome has been recorded yet (PDR-0007).
 
 ## Acceptance criteria
+
+- [ ] `README.md` documents the implementation ticket format: location, frontmatter fields and their values, and sections
+- [ ] A template for the implementation ticket exists for the workflow skills to create new ones from
+- [ ] `/pm-lint` flags an implementation ticket whose `product_ticket` doesn't match its file name or doesn't exist, or whose `status` isn't one of the ten values
 
 ## Open questions
 
@@ -46,4 +51,5 @@ An implementation ticket, one per product ticket being implemented. It is epheme
 
 ## Notes / history
 
+- 2026-11-29: refined with the user: aligned with ADR-0006, PDR-0007, PDR-0008 and PDR-0009; acceptance criteria added.
 - 2026-11-25: captured from the user's notes on the implementation workflow.

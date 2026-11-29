@@ -13,8 +13,8 @@ import pytest
 
 
 def consistent_pair(write_ticket):
-    write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="in-progress", blocks=["F-0002"])
-    return write_ticket("F-0002-b.md", id="F-0002", title="b", type="feature", status="ready-but-blocked",
+    write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="in_progress", blocks=["F-0002"])
+    return write_ticket("F-0002-b.md", id="F-0002", title="b", type="feature", status="ready_but_blocked",
                       blocked_by=["F-0001"])
 
 
@@ -140,12 +140,12 @@ def test_stale_ready_statuses_are_reported(write_ticket, hook):
     b = consistent_pair(write_ticket)
     hook("snapshot")
 
-    b.write_text(b.read_text().replace("status: ready-but-blocked", "status: ready"))
+    b.write_text(b.read_text().replace("status: ready_but_blocked", "status: ready"))
 
     result = hook("check")
 
     assert result.returncode == 2
-    assert "F-0002 ready -> ready-but-blocked" in result.stderr
+    assert "F-0002 ready -> ready_but_blocked" in result.stderr
     assert "status: ready\n" in b.read_text()  # reported, never fixed by the hook
 
 

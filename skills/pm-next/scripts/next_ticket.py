@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Pick the next unblocked ready ticket and claim it by setting `in-progress`.
+"""Pick the next unblocked ready ticket and claim it by setting `in_progress`.
 
 Candidates are features and technical tickets whose status is `ready` (or a
-stale `ready-but-blocked`) and whose blockers, declared on either side
+stale `ready_but_blocked`) and whose blockers, declared on either side
 (`blocked_by` / `blocks`), are all done or deprecated. Questions are never
 picked: people answer them (see /pm-complete).
 
@@ -97,7 +97,7 @@ def main() -> int:
         result = select(Path(args.product_dir))
         ticket = result.pop("_ticket", None)
         if ticket is not None and not args.dry_run:
-            set_field(ticket.path, "status", "in-progress")
+            set_field(ticket.path, "status", "in_progress")
     finally:
         os.close(lock)
 

@@ -44,7 +44,7 @@ Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and
    - **What happens to what shipped:** <done tickets only>
    ```
 
-5. **Review the dependents.** The script's output ends with one `dependent:` line per open ticket that the deprecated ticket was blocking. A deprecated blocker counts as closed, so they may have just been unblocked (`ready-but-blocked -> ready`). Go through them one by one with the user:
+5. **Review the dependents.** The script's output ends with one `dependent:` line per open ticket that the deprecated ticket was blocking. A deprecated blocker counts as closed, so they may have just been unblocked (`ready_but_blocked -> ready`). Go through them one by one with the user:
    - **There is a replacement and the dependent needs it instead:** move the link.
 
      ```bash
@@ -60,6 +60,6 @@ Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and
    - **The dependent only made sense with the deprecated ticket:** offer to deprecate it too, starting this skill over for it.
    - **The dependent is still valid as is:** leave it.
 
-   `relink` and `unlink` re-derive the dependent's `ready` / `ready-but-blocked` status and print it when it changes.
+   `relink` and `unlink` re-derive the dependent's `ready` / `ready_but_blocked` status and print it when it changes.
 
 6. **Report** what was deprecated, what replaces it, and what happened to each dependent.

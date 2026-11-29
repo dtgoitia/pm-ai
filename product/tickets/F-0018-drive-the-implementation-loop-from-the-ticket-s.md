@@ -17,14 +17,14 @@ Each step of the workflow depends on the outcome of the previous one; the next s
 
 ## Proposed behaviour
 
-The workflow:
+The workflow (PDR-0007):
 
 - If `status: implementation_verified`:
-  - **Implementation verification notes** empty → run "verify product".
-  - **Implementation verification notes** not empty → run "task up", then "implement".
+  - **Implementation verification notes** say "No errors found" → run "verify product".
+  - **Implementation verification notes** list errors → run "task up", then "implement".
 - If `status: product_verified`:
-  - **Product verification notes** empty → delete the implementation ticket, and mark the product ticket as done.
-  - **Product verification notes** not empty → run "design implementation" again, and resume the loop.
+  - **Product verification notes** say "No errors found" → delete the implementation ticket, and mark the product ticket as done.
+  - **Product verification notes** list errors → run "design implementation" again, and resume the loop.
 
 ## Acceptance criteria
 

@@ -1,7 +1,7 @@
 """status.py: report the tickets that are ready, in progress and blocked.
 
 Tickets are grouped by their `status` field as written (`ready`,
-`in-progress`, `ready-but-blocked`); every other status is left out. Ready
+`in_progress`, `ready_but_blocked`); every other status is left out. Ready
 tickets are listed in the order /pm-next picks them; the other groups by ID.
 Blocked tickets list their open blockers. The script never writes files.
 """
@@ -37,7 +37,7 @@ def test_empty_product(run):
 
 
 def test_groups_tickets_by_status(write_ticket, run):
-    for i, status in enumerate(["idea", "clarifying", "ready", "ready-but-blocked", "in-progress",
+    for i, status in enumerate(["idea", "clarifying", "ready", "ready_but_blocked", "in_progress",
                                 "done", "deprecated"], start=1):
         ticket(write_ticket, f"F-{i:04d}", status=status)
 
@@ -50,8 +50,8 @@ def test_groups_tickets_by_status(write_ticket, run):
 
 def test_entries_describe_the_ticket(write_ticket, run):
     a = ticket(write_ticket, "F-0001", blocks=["F-0002"])
-    b = ticket(write_ticket, "F-0002", status="ready-but-blocked")
-    c = ticket(write_ticket, "T-0001", status="in-progress")
+    b = ticket(write_ticket, "F-0002", status="ready_but_blocked")
+    c = ticket(write_ticket, "T-0001", status="in_progress")
 
     result = report(run)
 
@@ -69,7 +69,7 @@ def test_entries_describe_the_ticket(write_ticket, run):
 
 def test_questions_are_included(write_ticket, run):
     ticket(write_ticket, "Q-0001")
-    ticket(write_ticket, "Q-0002", status="ready-but-blocked", blocked_by=["Q-0001"])
+    ticket(write_ticket, "Q-0002", status="ready_but_blocked", blocked_by=["Q-0001"])
 
     result = report(run)
 
@@ -98,7 +98,7 @@ def test_stale_ready_ticket_stays_ready(write_ticket, run):
 
 def test_stale_blocked_ticket_stays_blocked_with_no_open_blockers(write_ticket, run):
     ticket(write_ticket, "F-0001", status="done")
-    ticket(write_ticket, "F-0002", status="ready-but-blocked", blocked_by=["F-0001"])
+    ticket(write_ticket, "F-0002", status="ready_but_blocked", blocked_by=["F-0001"])
 
     blocked = report(run)["blocked"]
 
@@ -107,7 +107,7 @@ def test_stale_blocked_ticket_stays_blocked_with_no_open_blockers(write_ticket, 
 
 
 def test_unknown_blockers_are_reported_as_open(write_ticket, run):
-    ticket(write_ticket, "F-0001", status="ready-but-blocked", blocked_by=["F-0099"])
+    ticket(write_ticket, "F-0001", status="ready_but_blocked", blocked_by=["F-0099"])
 
     assert report(run)["blocked"][0]["open_blockers"] == [
         {"id": "F-0099", "title": None, "type": None, "status": None}
@@ -129,9 +129,9 @@ def test_ready_tickets_are_ordered_like_pm_next(write_ticket, run):
 
 def test_other_groups_are_ordered_by_id(write_ticket, run):
     for ticket_id in ["F-0003", "T-0001", "F-0001"]:
-        ticket(write_ticket, ticket_id, status="in-progress")
+        ticket(write_ticket, ticket_id, status="in_progress")
     for ticket_id in ["Q-0002", "F-0002"]:
-        ticket(write_ticket, ticket_id, status="ready-but-blocked")
+        ticket(write_ticket, ticket_id, status="ready_but_blocked")
 
     result = report(run)
 
@@ -142,7 +142,7 @@ def test_other_groups_are_ordered_by_id(write_ticket, run):
 # --- read-only and errors -------------------------------------------------------------
 
 
-@pytest.mark.parametrize("status", ["ready", "ready-but-blocked"])
+@pytest.mark.parametrize("status", ["ready", "ready_but_blocked"])
 def test_never_writes_files(write_ticket, run, status):
     ticket(write_ticket, "F-0001", status="done")
     path = ticket(write_ticket, "F-0002", status=status, blocked_by=["F-0001"] if status != "ready" else ["F-0099"])

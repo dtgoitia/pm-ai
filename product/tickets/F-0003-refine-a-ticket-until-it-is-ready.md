@@ -18,7 +18,7 @@ Ideas are too vague for an agent to implement; they need a problem, behaviour, a
 
 ## Proposed behaviour
 
-`/pm-refine` moves an `idea` to `clarifying`, reports what is missing, works through each gap with the user, edits relationships through `relate.py`, and with the user's explicit approval sets `ready` (or `ready-but-blocked`).
+`/pm-refine` moves an `idea` to `clarifying`, reports what is missing, works through each gap with the user, edits relationships through `relate.py`, and with the user's explicit approval sets `ready` (or `ready_but_blocked`).
 
 ## Acceptance criteria
 

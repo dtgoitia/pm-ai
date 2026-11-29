@@ -1,10 +1,10 @@
 """next_ticket.py: pick the next unblocked ready ticket and claim it.
 
 Candidates are features and technical tickets whose status is `ready` (or a
-stale `ready-but-blocked`) and whose blockers are all done or deprecated.
+stale `ready_but_blocked`) and whose blockers are all done or deprecated.
 The one that unblocks the most open work (transitively) wins; ties go to the
 oldest `created`, then the lowest ID. The pick is claimed by setting
-`status: in-progress`.
+`status: in_progress`.
 """
 
 import json
@@ -58,11 +58,11 @@ def test_picks_and_claims_the_only_candidate(write_ticket, run):
         "unblocks": [],
         "context": [],
     }
-    assert a.read_text() == text.replace("status: ready   #", "status: in-progress   #", 1)
+    assert a.read_text() == text.replace("status: ready   #", "status: in_progress   #", 1)
 
 
 def test_nothing_to_pick(write_ticket, run):
-    a = feature(write_ticket, "F-0001", status="in-progress")
+    a = feature(write_ticket, "F-0001", status="in_progress")
     before = a.read_bytes()
 
     result = pick(run)
@@ -78,7 +78,7 @@ def test_a_claimed_ticket_is_not_picked_again(write_ticket, run):
     assert picked_id(run) is None
 
 
-@pytest.mark.parametrize("status", ["idea", "clarifying", "in-progress", "done", "deprecated"])
+@pytest.mark.parametrize("status", ["idea", "clarifying", "in_progress", "done", "deprecated"])
 def test_only_ready_tickets_are_candidates(write_ticket, run, status):
     feature(write_ticket, "F-0001", status=status)
 
@@ -122,13 +122,13 @@ def test_ready_ticket_with_open_blocker_is_skipped_and_waiting(write_ticket, run
 
 def test_blocker_declared_with_blocks_counts(write_ticket, run):
     feature(write_ticket, "F-0001")
-    feature(write_ticket, "F-0002", status="in-progress", blocks=["F-0001"])
+    feature(write_ticket, "F-0002", status="in_progress", blocks=["F-0001"])
 
     assert picked_id(run) is None
 
 
 def test_stale_blocked_ticket_with_closed_blockers_is_a_candidate(write_ticket, run):
-    feature(write_ticket, "F-0001", status="ready-but-blocked", blocked_by=["F-0002", "F-0003"])
+    feature(write_ticket, "F-0001", status="ready_but_blocked", blocked_by=["F-0002", "F-0003"])
     feature(write_ticket, "F-0002", status="done")
     feature(write_ticket, "F-0003", status="deprecated")
 
@@ -136,10 +136,10 @@ def test_stale_blocked_ticket_with_closed_blockers_is_a_candidate(write_ticket, 
 
 
 def test_waiting_lists_only_ready_features_and_technical_tickets(write_ticket, run):
-    feature(write_ticket, "F-0001", status="ready-but-blocked", blocked_by=["F-0009"])
+    feature(write_ticket, "F-0001", status="ready_but_blocked", blocked_by=["F-0009"])
     feature(write_ticket, "F-0002", status="clarifying", blocked_by=["F-0009"])
-    feature(write_ticket, "T-0001", status="ready-but-blocked", blocked_by=["F-0009"])
-    feature(write_ticket, "F-0009", status="in-progress")
+    feature(write_ticket, "T-0001", status="ready_but_blocked", blocked_by=["F-0009"])
+    feature(write_ticket, "F-0009", status="in_progress")
 
     assert [w["id"] for w in pick(run)["waiting"]] == ["F-0001", "T-0001"]
 
@@ -159,9 +159,9 @@ def test_questions_are_never_picked_but_reported(write_ticket, run):
 
 
 def test_blocked_questions_are_not_reported_as_ready(write_ticket, run):
-    write_ticket("Q-0001-q.md", id="Q-0001", title="q", type="question", status="ready-but-blocked",
+    write_ticket("Q-0001-q.md", id="Q-0001", title="q", type="question", status="ready_but_blocked",
                blocked_by=["F-0001"])
-    feature(write_ticket, "F-0001", status="in-progress")
+    feature(write_ticket, "F-0001", status="in_progress")
 
     assert pick(run)["ready_questions"] == []
 
@@ -172,7 +172,7 @@ def test_blocked_questions_are_not_reported_as_ready(write_ticket, run):
 def test_most_unblocking_ticket_wins(write_ticket, run):
     feature(write_ticket, "F-0001")
     feature(write_ticket, "F-0002", blocks=["F-0003", "F-0004"])
-    feature(write_ticket, "F-0003", status="ready-but-blocked")
+    feature(write_ticket, "F-0003", status="ready_but_blocked")
     feature(write_ticket, "F-0004", status="clarifying")
 
     result = pick(run)
@@ -187,7 +187,7 @@ def test_unblocked_work_is_counted_transitively(write_ticket, run):
     feature(write_ticket, "F-0011", status="idea")
     feature(write_ticket, "F-0012", status="idea")
     feature(write_ticket, "F-0002", blocks=["F-0021"])
-    feature(write_ticket, "F-0021", status="ready-but-blocked", blocks=["F-0022", "F-0023"])
+    feature(write_ticket, "F-0021", status="ready_but_blocked", blocks=["F-0022", "F-0023"])
     feature(write_ticket, "F-0022", status="idea")
     feature(write_ticket, "F-0023", status="idea")
 

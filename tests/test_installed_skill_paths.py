@@ -86,4 +86,4 @@ def test_sync_ready_status_wrapper_runs_from_symlinked_skill(installed, product,
     result = run_installed(installed, product, skill, "sync_ready_status.py")
 
     assert result.returncode == 0, result.stderr
-    assert parse_frontmatter(blocked.read_text())["status"] == "ready-but-blocked"
+    assert parse_frontmatter(blocked.read_text())["status"] == "ready_but_blocked"

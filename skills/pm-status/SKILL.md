@@ -17,8 +17,8 @@ Reports the tickets in `product/tickets/` that are ready, in progress and blocke
 
    It prints JSON with three groups, built from each ticket's `status` field as written:
    - `ready`: `ready` tickets, already in the order `/pm-next` picks them (most open work unblocked first, then oldest, then lowest ID). `unblocks` lists the open tickets each one unblocks.
-   - `in_progress`: `in-progress` tickets.
-   - `blocked`: `ready-but-blocked` tickets, with their `open_blockers` (ID, title, type, status).
+   - `in_progress`: `in_progress` tickets.
+   - `blocked`: `ready_but_blocked` tickets, with their `open_blockers` (ID, title, type, status).
 
    Keep the order and grouping the script gives; don't re-sort or regroup tickets by hand.
 

@@ -8,7 +8,7 @@ likewise `supersedes` / `superseded_by`, and `related_to` on both sides.
 Adding a relationship that would close a cycle (in the blocking or the
 supersession graph) is refused, as are self links and unknown IDs. When a
 blocking relationship changes, the blocked ticket switches between `ready` and
-`ready-but-blocked` as needed; other statuses are never changed.
+`ready_but_blocked` as needed; other statuses are never changed.
 """
 
 import argparse
