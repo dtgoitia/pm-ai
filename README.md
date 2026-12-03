@@ -89,13 +89,15 @@ stateDiagram-v2
     clarifying        --> ready             : <code>/pm-refine</code>
     clarifying        --> ready_but_blocked : <code>/pm-refine</code>
     ready_but_blocked --> ready
-    ready             --> designing_implementation
-    product_verified  --> done              : <code>/pm-complete</code>
+    ready             --> designing_implementation : <code>/pm-next</code>
+    product_verified  --> done              : <code>/pm-complete</code><br>called by <code>/pm-next</code>
     done              --> deprecated        : <code>/pm-deprecate</code>
   }
 
   state "implementation ticket" as in_progress {
-    verifying_product --> designing_implementation : product<br>errors
+    implementation_verified --> verifying_product       : no errors
+    implementation_verified --> tasking_up              : implementation<br>errors
+    product_verified        --> designing_implementation : product<br>errors
 
     state "/design-implementation" as design {
       designing_implementation --> implementation_designed
@@ -103,7 +105,6 @@ stateDiagram-v2
     }
 
     state "/task-up" as task {
-      verifying_implementation --> tasking_up : implementation<br>errors
       tasking_up --> tasked_up
       tasked_up  --> implementing
     }
@@ -115,7 +116,6 @@ stateDiagram-v2
 
     state "/verify-implementation" as verify_impl {
       verifying_implementation --> implementation_verified
-      implementation_verified  --> verifying_product
     }
 
     state "/verify-product" as verify_product {

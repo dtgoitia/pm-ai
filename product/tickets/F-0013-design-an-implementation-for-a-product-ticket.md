@@ -31,6 +31,8 @@ A "design implementation" skill specifies an implementation that satisfies the p
 
 <!-- what keeps this ticket at "clarifying" -->
 
+- Can design implementation capture question tickets when it finds the product spec ambiguous, instead of only asking the user? (moved from Q-0017)
+
 ## Notes / history
 
 - 2026-11-25: captured from the user's notes on the implementation workflow.
