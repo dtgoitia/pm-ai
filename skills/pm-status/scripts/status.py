@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Report the product tickets that are ready, in progress and blocked.
+"""Report the product tickets that are ready, in progress, blocked and that need refinement.
 
 Tickets are grouped by their `status` field as written; tickets with any other
-status (idea, clarifying, done, deprecated) are left out, as are files with
-no `id`. The script never writes files: stale `ready` / `ready_but_blocked`
+status (done, deprecated) are left out, as are files with no `id`. The script never writes files: stale `ready` / `ready_but_blocked`
 statuses are /pm-lint's concern.
 
 Prints JSON:
@@ -13,6 +12,9 @@ Prints JSON:
   in_progress  `in_progress` tickets, by ID
   blocked      `ready_but_blocked` tickets, by ID, with `open_blockers`
                (id, title, type, status; unknown IDs have null fields)
+  needs_refinement
+               `idea` and `clarifying` tickets of any type, with their
+               `status`, in the same order as `ready` and with `unblocks`
 """
 
 import argparse
@@ -45,6 +47,8 @@ def status_report(product_dir: Path) -> dict:
         "in_progress": [entry(i) for i in with_status(IN_PROGRESS)],
         "blocked": [entry(i, open_blockers=[graph.describe(b) for b in graph.open_blockers(i.id)])
                     for i in with_status(BLOCKED)],
+        "needs_refinement": [entry(i, status=i.status, unblocks=graph.unblocks(i.id))
+                             for i in graph.needs_refinement()],
     }
 
 

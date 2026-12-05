@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check a ticket against the ready gate, and move it through refinement.
 
+  list         print JSON: the tickets that need refinement (`idea` and
+               `clarifying`, any type), in the order ready tickets are picked
+               for development, the same list as /pm-status's `needs_refinement`
   check <ID>   print JSON: the ticket, its acceptance criteria and open
                questions counts, and what's `missing` for it to be ready
   start <ID>   idea -> clarifying (a ticket already clarifying is unchanged)
@@ -91,6 +94,11 @@ def report(ticket: Ticket) -> dict:
     }
 
 
+def needs_refinement(graph: Graph) -> list[dict]:
+    return [{"id": t.id, "title": t.title, "type": t.type, "path": str(t.path), "status": t.status,
+             "unblocks": graph.unblocks(t.id)} for t in graph.needs_refinement()]
+
+
 def find(tickets: list[Ticket], ticket_id: str) -> Ticket:
     matches = [ticket for ticket in tickets if ticket.id == ticket_id]
     if not matches:
@@ -124,6 +132,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--product-dir", default="product", help="product directory (default: ./product)")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="list the tickets that need refinement, first to refine first")
     for name, help_text in [("check", "report what's missing for the ticket to be ready"),
                             ("start", "move an idea to clarifying"),
                             ("ready", "move the ticket to ready / ready_but_blocked if the gate passes")]:
@@ -136,6 +145,9 @@ def main() -> int:
         return 2
 
     tickets = load_tickets(product_dir)
+    if args.command == "list":
+        print(json.dumps(needs_refinement(Graph(tickets)), indent=2))
+        return 0
     try:
         ticket = find(tickets, args.id)
         if args.command == "check":

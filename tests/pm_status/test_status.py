@@ -33,7 +33,7 @@ def ticket(write_ticket, ticket_id, status="ready", **fields):
 
 
 def test_empty_product(run):
-    assert report(run) == {"ready": [], "in_progress": [], "blocked": []}
+    assert report(run) == {"ready": [], "in_progress": [], "blocked": [], "needs_refinement": []}
 
 
 def test_groups_tickets_by_status(write_ticket, run):
@@ -160,3 +160,32 @@ def test_missing_tickets_directory(run, product):
 
     assert result.returncode == 2
     assert "tickets directory not found" in result.stderr
+
+
+# --- needs refinement (F-0020) -------------------------------------------------------
+
+
+def test_f0020_1_needs_refinement_lists_every_idea_and_clarifying_ticket(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="idea")
+    ticket(write_ticket, "T-0001", status="clarifying")
+    ticket(write_ticket, "Q-0001", status="clarifying")
+    ticket(write_ticket, "F-0002", status="ready")
+    ticket(write_ticket, "F-0003", status="done")
+
+    entries = report(run)["needs_refinement"]
+
+    assert sorted(ids(entries)) == ["F-0001", "Q-0001", "T-0001"]
+    entry = next(e for e in entries if e["id"] == "F-0001")
+    assert {k: entry[k] for k in ("id", "title", "type", "status")} == {
+        "id": "F-0001", "title": "title F-0001", "type": "feature", "status": "idea"}
+
+
+def test_f0020_2_needs_refinement_is_in_pick_order_with_what_each_unblocks(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="idea", created="2026-01-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0002", status="clarifying", created="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
+    ticket(write_ticket, "F-0003", status="ready_but_blocked", created="2026-01-03T00:00:00+00:00")
+
+    entries = report(run)["needs_refinement"]
+
+    assert ids(entries) == ["F-0002", "F-0001"]
+    assert [e["unblocks"] for e in entries] == [["F-0003"], []]

@@ -7,11 +7,13 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
 ## Skills
 
 - [`pm-init`](./skills/pm-init/): scaffolds product-related directories in an existing repository
-- [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress and blocked
+- [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress, blocked and still needs refinement
   - lists ready tickets in the order `/dev-implement` picks them, and blocked tickets with their open blockers
   - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
+  - a "Needs refinement" section lists the `idea` and `clarifying` tickets in the same order, so the first one is the one whose refinement gets the most work ready; when nothing is ready or in progress, it suggests refining that one
 - [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
 - [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
+  - without a ticket ID, lists the tickets that need refinement in `/pm-status`'s order and suggests the first one
   - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready_but_blocked`) once the user approves it
   - a ticket is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
   - adds and removes relationships between tickets on both sides at once (`scripts/relate.py`), refusing cycles

@@ -9,7 +9,13 @@ Guides the user through refining an `idea` or `clarifying` ticket in `product/ti
 
 ## Steps
 
-1. **Pick the ticket.** If the user didn't name one, list the `idea` and `clarifying` tickets (ID, title, status) and ask which one to refine.
+1. **Pick the ticket.** If the user didn't name one, list the tickets that need refinement:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/refine_ticket.py list
+   ```
+
+   It prints the `idea` and `clarifying` tickets as JSON, in the order ready tickets are picked for development (the same list as `/pm-status`'s **Needs refinement**). Show them (ID, title, status, and how many tickets each one unblocks) in that order, suggest the first one, and ask which one to refine. If the list is empty, say so and suggest `/pm-capture`.
 
 2. **Start.**
 

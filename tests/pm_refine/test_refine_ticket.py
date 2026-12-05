@@ -11,6 +11,7 @@ the skill's job; the script enforces the rest.
 """
 
 import json
+from pathlib import Path
 
 import pytest
 from pm_tickets import parse_frontmatter
@@ -248,3 +249,25 @@ def test_missing_tickets_directory(run, product):
 
     assert result.returncode == 2
     assert "tickets directory not found" in result.stderr
+
+
+# --- list (F-0020) -------------------------------------------------------------------
+
+
+def test_f0020_3_list_shows_the_tickets_that_need_refinement_in_the_status_order(write_ticket, run, make_run):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="idea",
+                 created="2026-01-01T00:00:00+00:00")
+    write_ticket("F-0002-b.md", id="F-0002", title="b", type="feature", status="clarifying",
+                 created="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
+    write_ticket("F-0003-c.md", id="F-0003", title="c", type="feature", status="ready_but_blocked",
+                 blocked_by=["F-0002"])
+    write_ticket("F-0004-d.md", id="F-0004", title="d", type="feature", status="ready")
+
+    result = run(SCRIPT, "list")
+
+    assert result.returncode == 0, result.stderr
+    listed = json.loads(result.stdout)
+    assert [(e["id"], e["status"]) for e in listed] == [("F-0002", "clarifying"), ("F-0001", "idea")]
+    status_script = Path(__file__).resolve().parents[2] / "skills" / "pm-status" / "scripts"
+    status = json.loads(make_run(status_script)("status.py").stdout)
+    assert listed == status["needs_refinement"]

@@ -70,3 +70,15 @@ def test_rank_most_unblocking_then_oldest_then_lowest_id(write_ticket, product):
     ticket(write_ticket, "F-0006")
 
     assert ranked_ids(product) == ["F-0004", "F-0003", "F-0005", "F-0001", "F-0002", "F-0006"]
+
+
+def test_f0020_2_needs_refinement_lists_idea_and_clarifying_tickets_in_pick_order(write_ticket, product):
+    ticket(write_ticket, "F-0001", status="idea", created="2026-01-02T00:00:00+00:00")
+    ticket(write_ticket, "F-0002", status="clarifying", created="2026-01-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0003", status="idea", created="2026-01-03T00:00:00+00:00", blocks=["F-0004"])
+    ticket(write_ticket, "F-0004", status="ready_but_blocked")
+    ticket(write_ticket, "F-0005", status="ready")
+    write_ticket("Q-0001-x.md", id="Q-0001", title="q", type="question", status="clarifying",
+                 created="2026-01-04T00:00:00+00:00")
+
+    assert [i.id for i in graph(product).needs_refinement()] == ["F-0003", "F-0002", "F-0001", "Q-0001"]

@@ -12,6 +12,9 @@ from datetime import datetime
 from pm_tickets import Ticket
 from sync_ready_status import CLOSED, blockers_of
 
+# Statuses of the tickets that still need refinement before they can be implemented.
+REFINABLE = ("idea", "clarifying")
+
 
 def created_key(ticket: Ticket) -> tuple[int, float]:
     try:
@@ -58,3 +61,7 @@ class Graph:
     def rank_key(self, ticket: Ticket) -> tuple:
         """Most open work unblocked first, then the oldest `created`, then the lowest ID."""
         return -len(self.unblocks(ticket.id)), created_key(ticket), ticket.id
+
+    def needs_refinement(self) -> list[Ticket]:
+        """`idea` and `clarifying` tickets of any type, in the order ready tickets are picked for development."""
+        return sorted((t for t in self.by_id.values() if t.status in REFINABLE), key=self.rank_key)
