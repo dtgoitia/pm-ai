@@ -94,28 +94,91 @@ def tasks(text: str) -> list[Task]:
             for line in section(text, "Tasks").splitlines() if (m := TASK_RE.match(line))]
 
 
+LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)]) ")
+
+
+def _append_lines(text: str, name: str, new_lines: list[str]) -> str:
+    """Append lines at the end of `## <name>`, after its last non-blank line, keeping one blank line before
+    the next heading. A list continues without a blank line; anything else gets one before the new lines."""
+    lines = text.splitlines(keepends=True)
+    bounds = _section_bounds([line.rstrip("\r\n") for line in lines], name)
+    if bounds is None:
+        raise Refused(f"there is no `## {name}` section")
+    start, end = bounds
+    last = end
+    while last > start and not lines[last - 1].strip():
+        last -= 1
+    previous = lines[last - 1] if last > start else ""
+    if last > start and not previous.endswith("\n"):
+        lines[last - 1] += "\n"
+    separator = [] if last > start and LIST_ITEM_RE.match(previous) else ["\n"]
+    trailing = ["\n"] if end < len(lines) else []
+    lines[last:end] = [*separator, *(f"{line}\n" for line in new_lines), *trailing]
+    return "".join(lines)
+
+
+def append_to_section(text: str, name: str, new_lines: list[str]) -> str:
+    """Append lines (e.g. `- item`) at the end of `## <name>`."""
+    return _append_lines(text, name, new_lines)
+
+
+def replace_section(text: str, name: str, content: str) -> str:
+    """Replace everything between `## <name>` and the next heading with `content`."""
+    lines = text.splitlines(keepends=True)
+    bounds = _section_bounds([line.rstrip("\r\n") for line in lines], name)
+    if bounds is None:
+        raise Refused(f"there is no `## {name}` section")
+    start, end = bounds
+    body = ["\n", content.strip("\n") + "\n"] if content.strip() else []
+    lines[start:end] = [*body, *(["\n"] if end < len(lines) else [])]
+    return "".join(lines)
+
+
 def append_tasks(text: str, new: list[str]) -> tuple[str, list[int]]:
     """Append unchecked tasks to `## Tasks`, numbered from the highest existing number + 1."""
     new = [t.strip() for t in new if t.strip()]
     if not new:
         raise Refused("no tasks to append")
-    lines = text.splitlines(keepends=True)
-    bounds = _section_bounds([line.rstrip("\r\n") for line in lines], "Tasks")
-    if bounds is None:
-        raise Refused("the implementation ticket has no `## Tasks` section")
-    start, end = bounds
-    last = end
-    while last > start and not lines[last - 1].strip():
-        last -= 1
     first = max((t.number for t in tasks(text)), default=0) + 1
     numbers = list(range(first, first + len(new)))
-    added = [f"- [ ] {n}. {t}\n" for n, t in zip(numbers, new, strict=True)]
-    previous = lines[last - 1] if last > start else ""
-    separator = ["\n"] if previous.strip() and not TASK_RE.match(previous.rstrip("\r\n")) else []
-    if last > start and not previous.endswith("\n"):
-        lines[last - 1] += "\n"
-    if last == start:  # empty section: keep one blank line after the heading
-        separator = ["\n"]
-    trailing = ["\n"] if end < len(lines) else []
-    lines[last:end] = [*separator, *added, *trailing]
-    return "".join(lines), numbers
+    lines = [f"- [ ] {n}. {t}" for n, t in zip(numbers, new, strict=True)]
+    return _append_lines(text, "Tasks", lines), numbers
+
+
+# --- checks of the Proposed implementation (PDR-0008) ---------------------------------------
+
+CHECK_RE = re.compile(r"^[-*+] ([A-Z]-\d{4,}-\d+): (?:`(.+)`|not deterministically checkable: (.+?))\s*$")
+UNCHECKABLE = "not deterministically checkable"
+
+
+@dataclass
+class Check:
+    criterion: str  # the acceptance criterion ID it covers
+    command: str | None  # passes when it exits 0; None for an uncheckable criterion
+    reason: str | None  # why the criterion isn't deterministically checkable
+
+
+def _checks_lines(proposal: str) -> list[str] | None:
+    lines = COMMENT_RE.sub("", proposal).splitlines()
+    start = next((i + 1 for i, line in enumerate(lines) if line.rstrip() == "### Checks"), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start, len(lines)) if re.match(r"^#{1,3} ", lines[i])), len(lines))
+    return lines[start:end]
+
+
+def checks(proposal: str) -> list[Check]:
+    """The checks listed under `### Checks` in a Proposed implementation:
+    `- <criterion ID>: <command in backticks>` or `- <criterion ID>: not deterministically checkable: <why>`."""
+    return [Check(m.group(1), m.group(2), m.group(3))
+            for line in _checks_lines(proposal) or [] if (m := CHECK_RE.match(line))]
+
+
+def coverage_problems(proposal: str, criterion_ids: list[str]) -> list[str]:
+    """What keeps the checks from covering exactly the product ticket's acceptance criteria."""
+    problems = [] if _checks_lines(proposal) is not None else ["there is no `### Checks` subsection"]
+    named = [c.criterion for c in checks(proposal)]
+    problems += [f"{i} is neither covered by a check nor marked as {UNCHECKABLE}" for i in criterion_ids if i not in named]
+    problems += [f"a check names {i}, which isn't a criterion of the product ticket"
+                 for i in dict.fromkeys(named) if i not in criterion_ids]
+    return problems

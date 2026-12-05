@@ -9,7 +9,12 @@ product_verification_failures: 0
 
 ## Proposed implementation
 
-<!-- the target state, and the deterministic checks: one command per check, exiting 0 when it passes and naming the acceptance criterion ID it covers; criteria that can't be checked deterministically are marked as such -->
+<!-- the target state, without tasks; then the checks: every acceptance criterion of the product ticket is covered by at least one check, or marked as not deterministically checkable -->
+
+### Checks
+
+<!-- - F-0001-1: `<command that exits 0 when the criterion is met>` -->
+<!-- - F-0001-2: not deterministically checkable: <why> -->
 
 ## Tasks
 

@@ -103,3 +103,50 @@ def test_append_tasks_continues_from_the_highest_number_and_keeps_existing_tasks
 def test_append_tasks_refuses_empty_tasks():
     with pytest.raises(Refused, match="no tasks"):
         append_tasks(TICKET, ["  "])
+
+
+# --- checks -------------------------------------------------------------------------------
+
+PROPOSAL = """The parser lives in `scripts/parse.py`.
+
+### Checks
+
+- F-0001-1: `pytest tests/test_parse.py::test_ok`
+- F-0001-1: `pytest tests/test_parse.py::test_errors`
+- F-0001-2: not deterministically checkable: it's about wording
+- not a check
+"""
+
+
+def test_checks_are_parsed_from_the_checks_subsection():
+    from pm_implementations import checks
+
+    found = checks(PROPOSAL)
+
+    assert [(c.criterion, c.command, c.reason) for c in found] == [
+        ("F-0001-1", "pytest tests/test_parse.py::test_ok", None),
+        ("F-0001-1", "pytest tests/test_parse.py::test_errors", None),
+        ("F-0001-2", None, "it's about wording"),
+    ]
+
+
+def test_coverage_problems():
+    from pm_implementations import coverage_problems
+
+    assert coverage_problems(PROPOSAL, ["F-0001-1", "F-0001-2"]) == []
+    assert coverage_problems(PROPOSAL, ["F-0001-1", "F-0001-2", "F-0001-3"]) == [
+        "F-0001-3 is neither covered by a check nor marked as not deterministically checkable"]
+    assert coverage_problems(PROPOSAL, ["F-0001-1"]) == ["a check names F-0001-2, which isn't a criterion of the product ticket"]
+    assert coverage_problems("No checks.", ["F-0001-1"]) == [
+        "there is no `### Checks` subsection",
+        "F-0001-1 is neither covered by a check nor marked as not deterministically checkable"]
+
+
+def test_append_to_section_adds_list_items_after_a_comment():
+    from pm_implementations import append_to_section
+
+    text = "## Open questions\n\n<!-- why -->\n\n## Notes / history\n\n- old\n"
+
+    result = append_to_section(text, "Open questions", ["- is it A or B?"])
+
+    assert result == "## Open questions\n\n<!-- why -->\n\n- is it A or B?\n\n## Notes / history\n\n- old\n"

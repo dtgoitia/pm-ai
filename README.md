@@ -43,6 +43,13 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
 
 Development skills (`dev-`), the steps of the [implementation loop](#implementation-ticket-lifecycle):
 
+- [`dev-design`](./skills/dev-design/): specifies the implementation that satisfies a product ticket's acceptance criteria, with minimal drift from the existing code and architecture
+  - runs only on an implementation ticket at `designing_implementation`, and moves it to `tasking_up` once the design is written
+  - writes the Proposed implementation: the target state and a check for every acceptance criterion (or why it can't be checked), never tasks
+  - makes design choices itself, and writes ADRs only for big architectural changes
+  - on a loop-back, revises the design from the product verification notes
+  - sends an unclear product ticket back to `clarifying` with its open questions, and deletes the implementation ticket
+
 - [`dev-task-up`](./skills/dev-task-up/): breaks an implementation ticket's Proposed implementation into a numbered checklist of small tasks
   - runs only on an implementation ticket at `tasking_up`, and moves it to `coding` once tasks are written
   - each task leaves the project working and carries its own tests
@@ -110,6 +117,7 @@ stateDiagram-v2
     clarifying        --> ready_but_blocked : <code>/pm-refine</code>
     ready_but_blocked --> ready
     ready             --> designing_implementation : <code>/dev-implement</code>
+    designing_implementation --> clarifying : <code>/dev-design</code><br>unclear product ticket
     product_verified  --> done              : <code>/pm-complete</code><br>called by <code>/dev-implement</code>
     done              --> deprecated        : <code>/pm-deprecate</code>
   }
@@ -156,7 +164,15 @@ Frontmatter:
 
 Sections:
 
-- **Proposed implementation:** the target state, plus the deterministic checks. Each check is a command that passes when it exits 0 and names the acceptance criterion ID it covers. Every criterion is covered by at least one check, or is marked as not deterministically checkable.
+- **Proposed implementation:** the target state, plus the deterministic checks in a `### Checks` subsection. Each check is a command that passes when it exits 0 and names the acceptance criterion ID it covers. Every criterion is covered by at least one check, or is marked as not deterministically checkable:
+
+  ```markdown
+  ### Checks
+
+  - F-0013-2: `pytest tests/dev_design -k refuses`
+  - F-0013-5: not deterministically checkable: it's about how the skill behaves with the user
+  ```
+
 - **Tasks:** a numbered checklist (`- [ ] 1. …`). Numbers are never reused.
 - **Implementation verification notes** / **Product verification notes:** the errors found, or "No errors found". Empty means no outcome has been recorded yet.
 
