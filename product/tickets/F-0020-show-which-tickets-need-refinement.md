@@ -2,7 +2,7 @@
 id: F-0020
 title: Show which tickets need refinement
 type: feature
-status: ready
+status: in_progress
 created: 2026-11-25T20:27:47+01:00
 related_to: []
 blocks: []
