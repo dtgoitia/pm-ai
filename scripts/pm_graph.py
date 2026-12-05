@@ -1,4 +1,4 @@
-"""The blocking graph between tickets, and the order in which /pm-next picks them.
+"""The blocking graph between tickets, and the order in which /dev-implement picks them.
 
 A blocker is declared either on the blocked ticket (`blocked_by`) or on the
 blocker (`blocks`); both sides count. A ticket is open unless it is `done` or

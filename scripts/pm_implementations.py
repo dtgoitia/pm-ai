@@ -70,13 +70,13 @@ def move(path: Path, from_status: str, to_status: str) -> None:
     if current != from_status:
         raise Refused(f"{path.stem} is {current or 'without a status'}, not {from_status} ({path})")
     set_field(path, "status", to_status)
-    _commit_on_development_branch(path, f"{path.stem}: {from_status} -> {to_status}")
+    commit_on_development_branch(path, f"{path.stem}: {from_status} -> {to_status}")
 
 
 DEVELOPMENT_BRANCH_PREFIX = "dev/"
 
 
-def _commit_on_development_branch(path: Path, message: str) -> None:
+def commit_on_development_branch(path: Path, message: str) -> None:
     """On a development branch (`dev/…`, PDR-0012), commit everything with the status change: the status
     and what the step just wrote. Elsewhere (no git, another branch) nothing is committed."""
 

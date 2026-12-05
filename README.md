@@ -8,17 +8,13 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
 
 - [`pm-init`](./skills/pm-init/): scaffolds product-related directories in an existing repository
 - [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress and blocked
-  - lists ready tickets in the order `/pm-next` picks them, and blocked tickets with their open blockers
+  - lists ready tickets in the order `/dev-implement` picks them, and blocked tickets with their open blockers
   - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
 - [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
 - [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
   - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready_but_blocked`) once the user approves it
   - a ticket is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
   - adds and removes relationships between tickets on both sides at once (`scripts/relate.py`), refusing cycles
-- [`pm-next`](./skills/pm-next/): pick next unblocked ready ticket for an agent
-  - claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
-  - prefers the ticket that unblocks the most open work, then the oldest
-  - picks features and technical tickets only: questions are answered by people
 - [`pm-complete`](./skills/pm-complete/): marks a product ticket as done, unblocks dependents
   - for a question, records its outcome as a decision:
     - PDR: `product/decisions/pdrs/`
@@ -41,7 +37,16 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
   - reports everything first, then fixes findings one by one once the user confirms
 
-Development skills (`dev-`), the steps of the [implementation loop](#implementation-ticket-lifecycle):
+Development skills (`dev-`), which implement product tickets through the [implementation loop](#implementation-ticket-lifecycle):
+
+- [`dev-implement`](./skills/dev-implement/): the orchestrating skill: implements the next ready ticket, or resumes one (`/dev-implement <ID>`)
+  - picks the ready feature or technical ticket that unblocks the most open work, then the oldest (questions are answered by people), and claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
+  - gives it its own worktree, branch and implementation ticket, then runs the steps below one after another; it never implements the ticket itself
+  - decides the next step after each verification: "No errors found" moves on; errors loop back to task up (implementation) or design (product); a verification failing 3 times in a row stops the loop for the user
+  - once both verifications pass, completes the ticket with `/pm-complete` (without asking again) and squashes the work into one commit on the main branch
+  - `/dev-implement <ID>` resumes a stopped loop and resets the failure counts; without an ID it never resumes one
+
+The steps it runs:
 
 - [`dev-design`](./skills/dev-design/): specifies the implementation that satisfies a product ticket's acceptance criteria, with minimal drift from the existing code and architecture
   - runs only on an implementation ticket at `designing_implementation`, and moves it to `tasking_up` once the design is written
@@ -134,9 +139,9 @@ stateDiagram-v2
   }
 
   state "implementation ticket" as in_progress {
-    implementation_verified --> verifying_product       : no errors
-    implementation_verified --> tasking_up              : implementation<br>errors
-    product_verified        --> designing_implementation : product<br>errors
+    implementation_verified --> verifying_product       : <code>/dev-implement</code><br>no errors
+    implementation_verified --> tasking_up              : <code>/dev-implement</code><br>implementation errors
+    product_verified        --> designing_implementation : <code>/dev-implement</code><br>product errors
 
     state "/dev-design" as design {
       designing_implementation --> implementation_designed
@@ -191,7 +196,7 @@ Sections:
 
 #### Worktrees and branches
 
-Each implementation attempt runs in its own git worktree, on its own development branch, so several agents can work in the repository at once and every failed verification leaves a trail to inspect (PDR-0012). `scripts/worktree.py` does the git work for `/dev-implement` (`pm-next/scripts/worktree.py` until `/pm-next` becomes `/dev-implement`):
+Each implementation attempt runs in its own git worktree, on its own development branch, so several agents can work in the repository at once and every failed verification leaves a trail to inspect (PDR-0012). `/dev-implement` does the git work with `scripts/worktree.py`:
 
 - **Claim:** the product ticket's `in_progress` status is committed on the main branch before the worktree is created, so agents in other worktrees see it.
 - **Location and naming:** the worktree is `.worktrees/<product ticket ID>-<n>/` on a new branch `dev/<product ticket ID>-<n>`, where `<n>` is the attempt number, starting at 1: a later attempt never collides with a kept one. `.worktrees/` is listed in `.git/info/exclude`, so ignoring it needs no commit.
@@ -320,7 +325,7 @@ To try your changes from other projects, install the skills from this clone (see
 | `skills/<name>/scripts/`   | Python scripts the skill runs                                                                                                                                                        |
 | `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `ticket.md`, `decision.md`, ...)                                                                                                   |
 | `templates/`               | Files shared by several skills: the implementation ticket template (`implementation.md`)                                                                                            |
-| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), implementation tickets (`pm_implementations.py`), worktrees and branches (`worktree.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), acceptance criteria (`pm_criteria.py`, `number_criteria.py`), `sync_ready_status.py` |
+| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), implementation tickets (`pm_implementations.py`), worktrees and branches (`worktree.py`), slugs (`pm_common.py`), the blocking graph and `/dev-implement` order (`pm_graph.py`), acceptance criteria (`pm_criteria.py`, `number_criteria.py`), `sync_ready_status.py` |
 | `tests/<name>/`            | Tests for a skill's scripts (`tests/pm_lint/`, ...); `tests/scripts/` tests the shared code                                                                                          |
 | `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_ticket`, `write_decision`, ...                                                                                  |
 | `hooks/`                   | The pm-lint agent hook (`pm_lint_hook.py`) and the script that registers it in the agents' settings (`register_hooks.py`)                                                            |

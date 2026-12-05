@@ -7,7 +7,7 @@ no `id`. The script never writes files: stale `ready` / `ready_but_blocked`
 statuses are /pm-lint's concern.
 
 Prints JSON:
-  ready        `ready` tickets, in the order /pm-next picks them (most open work
+  ready        `ready` tickets, in the order /dev-implement picks them (most open work
                unblocked first, then oldest `created`, then lowest ID), with
                `unblocks`: the open tickets they unblock, directly or transitively
   in_progress  `in_progress` tickets, by ID

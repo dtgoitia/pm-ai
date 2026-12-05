@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 SCRIPT = "next_ticket.py"
-SCRIPT_PATH = Path(__file__).resolve().parents[2] / "skills" / "pm-next" / "scripts" / SCRIPT
+SCRIPT_PATH = Path(__file__).resolve().parents[2] / "skills" / "dev-implement" / "scripts" / SCRIPT
 
 
 def pick(run, *args) -> dict:

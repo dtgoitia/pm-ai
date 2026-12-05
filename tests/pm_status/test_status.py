@@ -2,7 +2,7 @@
 
 Tickets are grouped by their `status` field as written (`ready`,
 `in_progress`, `ready_but_blocked`); every other status is left out. Ready
-tickets are listed in the order /pm-next picks them; the other groups by ID.
+tickets are listed in the order /dev-implement picks them; the other groups by ID.
 Blocked tickets list their open blockers. The script never writes files.
 """
 
@@ -117,7 +117,7 @@ def test_unknown_blockers_are_reported_as_open(write_ticket, run):
 # --- ordering -----------------------------------------------------------------------
 
 
-def test_ready_tickets_are_ordered_like_pm_next(write_ticket, run):
+def test_ready_tickets_are_ordered_like_dev_implement(write_ticket, run):
     ticket(write_ticket, "F-0001", created="2026-03-01T00:00:00+00:00")
     ticket(write_ticket, "F-0002")
     ticket(write_ticket, "F-0003", created="2026-01-01T00:00:00+00:00")

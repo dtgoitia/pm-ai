@@ -45,7 +45,7 @@ class Context:
         if self.repo.resolve() != self.main.resolve():
             raise Refused(f"run it from the main working tree ({self.main}), not from a worktree")
         self.product_rel = product_dir.resolve().relative_to(self.repo.resolve())
-        self.main_branch = git(self.main, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+        self.main_branch = git(self.main, "symbolic-ref", "--short", "HEAD").stdout.strip()
 
     def product_dir(self, root: Path) -> Path:
         return root / self.product_rel

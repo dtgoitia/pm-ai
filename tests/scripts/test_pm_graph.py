@@ -1,4 +1,4 @@
-"""pm_graph: the blocking graph between tickets, and the order /pm-next picks in.
+"""pm_graph: the blocking graph between tickets, and the order /dev-implement picks in.
 
 Blockers are declared on either side (`blocked_by` / `blocks`). A ticket is
 open unless it is done or deprecated; unknown IDs count as open. Tickets are

@@ -22,6 +22,8 @@ Marks a ticket in `product/tickets/` as `done`, and moves the tickets it was blo
    - **Blockers:** if `open_blockers` isn't empty, list them (ID, title, status) and ask the user to confirm completing the ticket anyway.
    - **Acceptance criteria:** read the ticket's `## Acceptance criteria` section and go through each criterion with the user, who confirms it is met. If any isn't, stop: the ticket isn't done. If the section is empty, ask the user to confirm the ticket is done as intended.
 
+   **Called by `/dev-implement`** at the end of the implementation loop, in the implementation's worktree: product verification already found "No errors found", which confirms the acceptance criteria (PDR-0011). Don't ask the user about the criteria, the status or the blockers; go straight to step 4. Run by hand, always ask.
+
 3. **Questions only: record the decision.** A `question` is answered by a decision record, written before the question is completed.
    - Ask the user what was decided and why, if it isn't clear from the conversation.
    - Propose its kind and let the user confirm: **PDR** (product decision) if it changes what users see or can do, **ADR** (architecture decision) if it changes how the system is built.
