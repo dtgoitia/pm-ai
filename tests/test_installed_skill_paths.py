@@ -121,3 +121,14 @@ def test_design_runs_from_symlinked_skill(installed, product, write_ticket):
     result = run_installed(installed, product, "dev-design", "design.py", "check", "F-0001")
 
     assert result.returncode == 0, result.stderr
+
+
+def test_code_runs_from_symlinked_skill(installed, product, write_ticket):
+    ticket(write_ticket, "F-0001", "in_progress")
+    (product / "implementations").mkdir()
+    (product / "implementations" / "F-0001.md").write_text(
+        "---\nproduct_ticket: F-0001\nstatus: coding\n---\n\n## Tasks\n\n- [ ] 1. a\n", encoding="utf-8")
+
+    result = run_installed(installed, product, "dev-code", "code.py", "check", "F-0001")
+
+    assert result.returncode == 0, result.stderr

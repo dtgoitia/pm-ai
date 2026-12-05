@@ -49,11 +49,14 @@ Development skills (`dev-`), the steps of the [implementation loop](#implementat
   - makes design choices itself, and writes ADRs only for big architectural changes
   - on a loop-back, revises the design from the product verification notes
   - sends an unclear product ticket back to `clarifying` with its open questions, and deletes the implementation ticket
-
 - [`dev-task-up`](./skills/dev-task-up/): breaks an implementation ticket's Proposed implementation into a numbered checklist of small tasks
   - runs only on an implementation ticket at `tasking_up`, and moves it to `coding` once tasks are written
   - each task leaves the project working and carries its own tests
   - on a loop-back, appends fix tasks for the implementation verification errors, continuing the numbering
+- [`dev-code`](./skills/dev-code/): carries out an implementation ticket's tasks in order, tests first
+  - runs only on an implementation ticket at `coding`, and moves it to `verifying_implementation` once every task is checked
+  - for each task, commits its failing tests, then the code that makes them pass, both tagged with the task ID (`<product ticket ID>-T<n>`)
+  - stops and asks the user when a task can't be done
 
 ## Ticket
 

@@ -134,6 +134,20 @@ def replace_section(text: str, name: str, content: str) -> str:
     return "".join(lines)
 
 
+def check_task(text: str, number: int) -> str:
+    """Check task <number> off (`- [ ]` -> `- [x]`), changing nothing else."""
+    lines = text.splitlines(keepends=True)
+    bounds = _section_bounds([line.rstrip("\r\n") for line in lines], "Tasks")
+    if bounds is None:
+        raise Refused("there is no `## Tasks` section")
+    for i in range(*bounds):
+        m = TASK_RE.match(lines[i].rstrip("\r\n"))
+        if m and int(m.group(2)) == number:
+            lines[i] = lines[i].replace("- [ ] ", "- [x] ", 1)
+            return "".join(lines)
+    raise Refused(f"there is no task {number}")
+
+
 def append_tasks(text: str, new: list[str]) -> tuple[str, list[int]]:
     """Append unchecked tasks to `## Tasks`, numbered from the highest existing number + 1."""
     new = [t.strip() for t in new if t.strip()]
