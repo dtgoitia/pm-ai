@@ -235,6 +235,17 @@ def repo_root(product_dir: Path) -> Path:
     return Path(git(product_dir, "rev-parse", "--show-toplevel").stdout.strip())
 
 
+def main_branch(repo: Path) -> str:
+    """The branch checked out in the repository's main working tree: the one /dev-implement claims tickets on
+    and merges them into, whichever worktree `repo` is (PDR-0012)."""
+    for line in git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
+        if line.startswith("branch "):
+            return line.removeprefix("branch refs/heads/")
+        if not line:  # end of the main working tree's entry: it has no branch (detached HEAD)
+            break
+    raise Refused("the main working tree has no branch checked out; pass the base branch explicitly")
+
+
 def run_check(repo: Path, command: str) -> int:
     """Run a check command with a shell in the repository root; return its exit code.
 

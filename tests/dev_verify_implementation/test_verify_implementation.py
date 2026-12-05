@@ -25,7 +25,6 @@ def git(repo: Path, *args: str) -> str:
 def repo(tmp_path: Path) -> Path:
     repo = tmp_path / "project"
     (repo / "product" / "tickets").mkdir(parents=True)
-    (repo / "product" / "implementations").mkdir()
     git(repo, "init", "-q", "-b", "main")
     git(repo, "config", "user.email", "test@example.com")
     git(repo, "config", "user.name", "Test")
@@ -34,8 +33,11 @@ def repo(tmp_path: Path) -> Path:
     (repo / "old.py").write_text("old\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "base")
-    git(repo, "checkout", "-q", "-b", "dev/F-0001-1")
-    return repo
+    # like `worktree.py start`: the work happens in its own worktree, while the main working tree stays on main
+    worktree = repo / ".worktrees" / "F-0001-1"
+    git(repo, "worktree", "add", "-q", "-b", "dev/F-0001-1", str(worktree))
+    (worktree / "product" / "implementations").mkdir()
+    return worktree
 
 
 @pytest.fixture
@@ -161,3 +163,32 @@ def test_finish_refuses_empty_notes(repo, implementation):
     assert result.returncode == 1
     assert "no outcome" in result.stderr
     assert status_of(path) == "verifying_implementation"
+
+
+def test_start_compares_with_the_main_working_trees_branch_by_default(tmp_path):
+    repo = tmp_path / "project"
+    (repo / "product" / "tickets").mkdir(parents=True)
+    git(repo, "init", "-q", "-b", "trunk")
+    git(repo, "config", "user.email", "test@example.com")
+    git(repo, "config", "user.name", "Test")
+    (repo / "product" / "tickets" / "F-0001-a.md").write_text(
+        "---\nid: F-0001\ntitle: a\ntype: feature\nstatus: in_progress\n---\n", encoding="utf-8")
+    (repo / "old.py").write_text("old\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "base")
+    worktree = repo / ".worktrees" / "F-0001-1"
+    git(repo, "worktree", "add", "-q", "-b", "dev/F-0001-1", str(worktree))
+    (worktree / "product" / "implementations").mkdir()
+    (worktree / "product" / "implementations" / "F-0001.md").write_text(
+        "---\nproduct_ticket: F-0001\nstatus: verifying_implementation\n---\n\n## Proposed implementation\n\n"
+        "## Implementation verification notes\n", encoding="utf-8")
+    (worktree / "parser.py").write_text("x\n")
+
+    result = run(worktree, "start", "F-0001")
+
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["base"] == "trunk"
+    changed = {c["path"] for c in report["changed_files"]}
+    assert "parser.py" in changed
+    assert "old.py" not in changed

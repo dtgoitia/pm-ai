@@ -17,7 +17,7 @@ The argument is the product ticket's ID (e.g. `F-0016`).
    python3 <skill-base-dir>/scripts/verify_implementation.py start <ID>
    ```
 
-   It clears the Implementation verification notes (only this run's outcome counts) and prints JSON: the `proposed_implementation`, its `checks`, the `tasks`, and the `changed_files` since the branch left `main` (pass `--base <branch>` if it left another one), uncommitted changes included. If it refuses (the ticket isn't at `verifying_implementation`, or there's no implementation ticket), say so and stop: this skill only runs as that step of the loop.
+   It clears the Implementation verification notes (only this run's outcome counts) and prints JSON: the `proposed_implementation`, its `checks`, the `tasks`, and the `changed_files` since the branch left the main branch (the one checked out in the main working tree, where `/dev-implement` claims and merges; pass `--base <branch>` to compare with another), uncommitted changes included. If it refuses (the ticket isn't at `verifying_implementation`, or there's no implementation ticket), say so and stop: this skill only runs as that step of the loop.
 
 2. **Run the checks.**
 

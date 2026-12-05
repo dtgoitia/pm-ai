@@ -4,7 +4,8 @@
   start <ID> [--base B]   clear the Implementation verification notes, so only this
                           run's outcome can be recorded (PDR-0009), and print JSON:
                           the Proposed implementation, its checks, the tasks, and the
-                          files changed since the branch left B (default: main),
+                          files changed since the branch left B (default: the
+                          branch checked out in the main working tree),
                           uncommitted changes included
   run-checks <ID>         run every check command in the repository root; print
                           JSON: each one's exit code, the failed and the
@@ -30,6 +31,7 @@ from pm_implementations import (  # noqa: E402
     checks,
     git,
     implementation_path,
+    main_branch,
     move,
     notes_problem,
     replace_section,
@@ -61,7 +63,8 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     start = commands.add_parser("start", help="clear the notes and report what to verify")
     start.add_argument("id")
-    start.add_argument("--base", default="main", help="the branch the implementation left (default: main)")
+    start.add_argument("--base", help="the branch the implementation left (default: the branch checked out in the "
+                                     "main working tree)")
     for name, help_text in [("run-checks", "run every check and report the exit codes"),
                             ("write-notes", "replace the notes with stdin"),
                             ("finish", "move verifying_implementation -> implementation_verified")]:
@@ -75,6 +78,7 @@ def main() -> int:
         text = path.read_text(encoding="utf-8")
         proposal = section(text, "Proposed implementation")
         if args.command == "start":
+            base = args.base or main_branch(repo_root(product_dir))
             report = {
                 "product_ticket": ticket_id,
                 "implementation": str(path),
@@ -82,8 +86,8 @@ def main() -> int:
                 "checks": [{"criterion": c.criterion, "command": c.command, "reason": c.reason}
                            for c in checks(proposal)],
                 "tasks": [{"number": t.number, "done": t.done, "text": t.text} for t in tasks(text)],
-                "base": args.base,
-                "changed_files": changed_files(repo_root(product_dir), args.base),
+                "base": base,
+                "changed_files": changed_files(repo_root(product_dir), base),
             }
             path.write_text(replace_section(text, NOTES, ""), encoding="utf-8")
             print(json.dumps(report, indent=2))
