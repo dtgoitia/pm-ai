@@ -20,7 +20,7 @@ The argument is the product ticket's ID (e.g. `F-0015`).
    It prints JSON: the `next_task` to code (the first unchecked one, with its task ID), every task, and the `checks` of the Proposed implementation. If it refuses (the ticket isn't at `coding`, or there's no implementation ticket), say so and stop: this skill only runs as that step of the loop. If `next_task` is `null`, go to step 4.
 
 2. **Code the next task**, then repeat from step 1 until no task is left. Read the task, the Proposed implementation and the code it touches; do only what the task says.
-   1. **Tests first.** Write the task's tests: the checks of the Proposed implementation assigned to it, as tests in the project's test suite when it has one. Then commit them; the script runs them and refuses if they already pass:
+   1. **Tests first.** Write the task's tests: the checks of the Proposed implementation assigned to it, as tests in the project's test suite when it has one. Then commit them; the script runs them and refuses if they already pass, or if they didn't run at all (any exit code but 1, e.g. an import or collection error): they must fail for the right reason, so fix the test setup first:
 
       ```bash
       python3 <skill-base-dir>/scripts/code.py commit-tests <ID> <n> --check "<command running the task's tests>"

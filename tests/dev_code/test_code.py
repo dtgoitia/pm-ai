@@ -134,6 +134,20 @@ def test_commit_tests_refuses_tests_that_already_pass(repo, implementation):
     assert git(repo, "rev-parse", "HEAD") == head
 
 
+@pytest.mark.parametrize("exit_code", [2, 4, 5, 127])
+def test_commit_tests_refuses_tests_that_did_not_run(repo, implementation, exit_code):
+    implementation()
+    (repo / "test_parser.py").write_text("import missing_module\n")
+    head = git(repo, "rev-parse", "HEAD")
+
+    result = run(repo, "commit-tests", "F-0001", "2", "--check", f"exit {exit_code}")
+
+    assert result.returncode == 1
+    assert f"exited {exit_code}" in result.stderr
+    assert "didn't run" in result.stderr
+    assert git(repo, "rev-parse", "HEAD") == head
+
+
 def test_commit_code_checks_the_task_off_and_commits_with_the_task_id(repo, implementation):
     path = implementation()
     (repo / "parser.py").write_text("x = 1\n")

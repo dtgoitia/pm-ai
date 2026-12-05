@@ -3,8 +3,12 @@
 
   check <ID>                             print JSON: the next task to code (the first
                                          unchecked one), every task, and the checks
-  commit-tests <ID> <n> --check <cmd>    the task's tests must fail (<cmd> exits non-zero);
-                                         commit them as `<ID>-T<n>: tests: <task>`
+  commit-tests <ID> <n> --check <cmd>    the task's tests must fail (<cmd> exits 1, the
+                                         failing-tests exit code); commit them as
+                                         `<ID>-T<n>: tests: <task>`. Any other non-zero
+                                         exit code means the tests didn't run (e.g. pytest:
+                                         2 collection or import error, 4 usage error,
+                                         5 no tests selected), and is refused
   commit-code <ID> <n> [--check <cmd>]   the tests must pass (<cmd> exits 0); check task <n>
                                          off and commit as `<ID>-T<n>: <task>`
   finish <ID>                            coding -> coded -> verifying_implementation,
@@ -39,6 +43,7 @@ from pm_implementations import (  # noqa: E402
 )
 
 STATUS = "coding"
+TESTS_FAILED = 1  # the exit code of test runners (pytest, unittest, ...) when tests ran and some failed
 
 
 def next_task(found: list[Task]) -> Task | None:
@@ -100,9 +105,14 @@ def main() -> int:
         elif args.command == "commit-tests":
             task = require_next(ticket_id, path, args.task)
             repo = repo_root(product_dir)
-            if run_check(repo, args.check) == 0:
+            code = run_check(repo, args.check)
+            if code == 0:
                 raise Refused(f"the tests of {ticket_id}-T{task.number} already pass (`{args.check}` exited 0): "
                               "they must fail before the implementation is written")
+            if code != TESTS_FAILED:
+                raise Refused(f"the tests of {ticket_id}-T{task.number} didn't run (`{args.check}` exited {code}, "
+                              f"not {TESTS_FAILED}): fix the test setup (imports, collection, the command) so they "
+                              "fail for the right reason")
             sha = commit(repo, f"{ticket_id}-T{task.number}: tests: {task.text}", exclude=path.resolve())
             print(f"committed: {sha} {ticket_id}-T{task.number}: tests: {task.text}")
         elif args.command == "commit-code":
