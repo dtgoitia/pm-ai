@@ -87,3 +87,25 @@ def test_sync_ready_status_wrapper_runs_from_symlinked_skill(installed, product,
 
     assert result.returncode == 0, result.stderr
     assert parse_frontmatter(blocked.read_text())["status"] == "ready_but_blocked"
+
+
+@pytest.mark.parametrize("skill", ["pm-refine", "pm-capture"])
+def test_number_criteria_wrapper_runs_from_symlinked_skill(installed, product, write_ticket, skill):
+    path = write_ticket("F-0001-x.md", "---\nid: F-0001\ntitle: x\ntype: feature\nstatus: idea\n---\n\n"
+                                       "## Acceptance criteria\n\n- [ ] a\n")
+
+    result = run_installed(installed, product, skill, "number_criteria.py", "F-0001")
+
+    assert result.returncode == 0, result.stderr
+    assert "- [ ] F-0001-1: a" in path.read_text()
+
+
+def test_task_up_runs_from_symlinked_skill(installed, product, write_ticket):
+    ticket(write_ticket, "F-0001", "in_progress")
+    (product / "implementations").mkdir()
+    (product / "implementations" / "F-0001.md").write_text(
+        "---\nproduct_ticket: F-0001\nstatus: tasking_up\n---\n\n## Tasks\n", encoding="utf-8")
+
+    result = run_installed(installed, product, "dev-task-up", "task_up.py", "check", "F-0001")
+
+    assert result.returncode == 0, result.stderr

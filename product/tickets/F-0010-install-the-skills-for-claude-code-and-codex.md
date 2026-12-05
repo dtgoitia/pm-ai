@@ -22,10 +22,10 @@ The skills must be available in every project, for both agents, and stay up to d
 
 ## Acceptance criteria
 
-- [x] Re-running is safe: correct links are kept, stale links pruned
-- [x] Anything that isn't a link into this repository is never touched
-- [x] Target directories and settings files can be overridden with environment variables
-- [x] Only the pm-lint hook entries are added to or removed from settings files
+- [x] F-0010-1: Re-running is safe: correct links are kept, stale links pruned
+- [x] F-0010-2: Anything that isn't a link into this repository is never touched
+- [x] F-0010-3: Target directories and settings files can be overridden with environment variables
+- [x] F-0010-4: Only the pm-lint hook entries are added to or removed from settings files
 
 ## Open questions
 

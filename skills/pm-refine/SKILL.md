@@ -31,7 +31,13 @@ Guides the user through refining an `idea` or `clarifying` ticket in `product/ti
    - **Acceptance criteria:** a list of concrete, checkable statements (`- [ ] …`), one per ticket. They define when the ticket is done.
    - **Open questions:** the decisions still missing. Each question the user answers is removed from the list and its answer written into the right section. Unanswered ones stay listed, and the ticket stays `clarifying`.
 
-   Ask questions and propose wording, but write only what the user agrees to; don't invent requirements. Edit the ticket's body directly, then re-run `check`.
+   Ask questions and propose wording, but write only what the user agrees to; don't invent requirements. Edit the ticket's body directly. Whenever you've written acceptance criteria, number them:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/number_criteria.py <ID>
+   ```
+
+   It gives every criterion without an ID the next one (`- [ ] <ID>-<n>: …`, the highest number in the ticket + 1) and leaves existing IDs and question tickets alone. Write new criteria without an ID and never renumber existing ones: implementation tickets point at them. Then re-run `check`.
 
 4. **Relationships.** When the conversation reveals that this ticket depends on, unblocks, replaces or relates to another ticket, edit the relationship with the shared script, which writes both tickets at once and refuses cycles:
 

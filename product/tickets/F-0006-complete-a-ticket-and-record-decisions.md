@@ -22,12 +22,12 @@ Finished work must be closed and the tickets waiting on it unblocked; answered q
 
 ## Acceptance criteria
 
-- [x] `done` and `deprecated` tickets are refused
-- [x] Every acceptance criterion is confirmed by the user
-- [x] Questions require a decision whose `question` field names them
-- [x] Sets `completed` (and `decision` for questions) by script
-- [x] Reports dependents now ready, still blocked, or unblocked but not yet ready
-- [x] The skill is referenced in `README.md`
+- [x] F-0006-1: `done` and `deprecated` tickets are refused
+- [x] F-0006-2: Every acceptance criterion is confirmed by the user
+- [x] F-0006-3: Questions require a decision whose `question` field names them
+- [x] F-0006-4: Sets `completed` (and `decision` for questions) by script
+- [x] F-0006-5: Reports dependents now ready, still blocked, or unblocked but not yet ready
+- [x] F-0006-6: The skill is referenced in `README.md`
 
 ## Open questions
 

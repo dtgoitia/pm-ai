@@ -22,13 +22,13 @@ An agent looking for work must choose deterministically and avoid colliding with
 
 ## Acceptance criteria
 
-- [x] Questions are never picked
-- [x] The picked ticket is set to `in_progress` by the script
-- [x] `--dry-run` shows the pick without claiming
-- [x] When nothing is picked, explains which blockers or questions hold work up
-- [x] Stops if the ticket has no acceptance criteria or open questions
-- [x] Suggests `/pm-complete` instead of marking the ticket done itself
-- [x] The skill is referenced in `README.md`
+- [x] F-0005-1: Questions are never picked
+- [x] F-0005-2: The picked ticket is set to `in_progress` by the script
+- [x] F-0005-3: `--dry-run` shows the pick without claiming
+- [x] F-0005-4: When nothing is picked, explains which blockers or questions hold work up
+- [x] F-0005-5: Stops if the ticket has no acceptance criteria or open questions
+- [x] F-0005-6: Suggests `/pm-complete` instead of marking the ticket done itself
+- [x] F-0005-7: The skill is referenced in `README.md`
 
 ## Open questions
 

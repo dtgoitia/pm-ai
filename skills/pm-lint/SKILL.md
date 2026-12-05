@@ -1,6 +1,6 @@
 ---
 name: pm-lint
-description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, malformed implementation tickets, stale `ready` / `ready_but_blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
+description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, acceptance criteria without a valid ID, malformed implementation tickets, stale `ready` / `ready_but_blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
 ---
 
 # pm-lint
@@ -77,7 +77,20 @@ Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in 
 
    Don't fix these automatically. Show the file and the problem, propose a fix (rename the file, correct the field) and edit once the user confirms.
 
-6. **Ready statuses.** Run this only once step 3 reports no problems: unknown IDs and one-sided `blocks` / `blocked_by` pairs would make the result wrong.
+6. **Acceptance criterion IDs.**
+
+   ```bash
+   python3 <skill-base-dir>/scripts/check_criteria.py
+   ```
+
+   Every acceptance criterion of a feature or technical ticket is written `- [ ] <ticket ID>-<n>: <criterion>`. Lists on stderr (exit code 1 if any):
+   - **missing ID** — a criterion without an ID
+   - **duplicate ID** — the same ID used more than once in a ticket
+   - **wrong prefix** — an ID whose prefix isn't the ticket's own ID (e.g. copied from another ticket)
+
+   Missing IDs are fixed deterministically: show the user the tickets, then run `/pm-refine`'s numbering script on them (`python3 <skill-base-dir>/../pm-refine/scripts/number_criteria.py <ID> ...`). For duplicates and wrong prefixes, propose which criterion keeps the ID and remove the ID from the others (the script then numbers them), once the user confirms. Never renumber a criterion that already has a valid ID: checks in implementation tickets point at it.
+
+7. **Ready statuses.** Run this only once step 3 reports no problems: unknown IDs and one-sided `blocks` / `blocked_by` pairs would make the result wrong.
 
    ```bash
    python3 <skill-base-dir>/scripts/sync_ready_status.py --dry-run
@@ -85,4 +98,4 @@ Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in 
 
    It runs the repository's shared `scripts/sync_ready_status.py`. A ticket is `ready_but_blocked` while at least one of its blockers (from its `blocked_by` or another ticket's `blocks`) is neither `done` nor `deprecated`, and `ready` otherwise; no other status is touched. The fix is deterministic, so show the user the planned changes and apply them by running the script without `--dry-run`.
 
-7. **Summarize** what was found and what was fixed.
+8. **Summarize** what was found and what was fixed.

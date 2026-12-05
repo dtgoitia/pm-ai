@@ -22,11 +22,11 @@ A hook snapshots the product frontmatter when a prompt is submitted and, when th
 
 ## Acceptance criteria
 
-- [x] Runs only when the frontmatter of a ticket or decision changed during the turn
-- [x] On problems, exits 2 with the report so the agent keeps working
-- [x] Only warns when the agent is already continuing because of a stop hook
-- [x] Never changes product files
-- [x] Ignores projects without `product/tickets/` up to the git root
+- [x] F-0011-1: Runs only when the frontmatter of a ticket or decision changed during the turn
+- [x] F-0011-2: On problems, exits 2 with the report so the agent keeps working
+- [x] F-0011-3: Only warns when the agent is already continuing because of a stop hook
+- [x] F-0011-4: Never changes product files
+- [x] F-0011-5: Ignores projects without `product/tickets/` up to the git root
 
 ## Open questions
 

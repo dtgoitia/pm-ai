@@ -34,11 +34,19 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - detect contradictory dependencies
   - check questions and their decision records point at each other
   - check implementation tickets: product ticket, file name, status and failure counts
+  - check acceptance criterion IDs: missing, duplicated, or with another ticket's prefix
   - switch tickets between `ready` and `ready_but_blocked` as their blockers change
 - [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
   - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
   - reports everything first, then fixes findings one by one once the user confirms
+
+Development skills (`dev-`), the steps of the [implementation loop](#implementation-ticket-lifecycle):
+
+- [`dev-task-up`](./skills/dev-task-up/): breaks an implementation ticket's Proposed implementation into a numbered checklist of small tasks
+  - runs only on an implementation ticket at `tasking_up`, and moves it to `coding` once tasks are written
+  - each task leaves the project working and carries its own tests
+  - on a loop-back, appends fix tasks for the implementation verification errors, continuing the numbering
 
 ## Ticket
 
@@ -55,6 +63,17 @@ Represents a product-related unit.
 - question: an open issue that must be resolved to unblock work
   - examples: "should support multi-tenant accounts?", "should exports be sync or async?", etc.
   - output: it produces a feature decision (PDR, Product Decision Record) or an technical decision (ADR, Architecture Decision Record)
+
+### Acceptance criteria
+
+The `## Acceptance criteria` section of a ticket is a checklist. In feature and technical tickets, each criterion has an ID: the ticket's ID and a number, right after the checkbox:
+
+```markdown
+- [ ] F-0012-1: `README.md` documents the implementation ticket format
+- [x] F-0012-2: A template for the implementation ticket exists
+```
+
+IDs are stable, so the checks of an implementation ticket can point at them: deleting or reordering criteria doesn't change the others' IDs, and a new criterion takes the highest number in the ticket + 1. `/pm-refine` and `/pm-capture` number new criteria with `scripts/number_criteria.py`, and `/pm-lint` flags criteria without an ID, IDs used twice in a ticket, and IDs with another ticket's prefix. Question tickets' criteria aren't numbered.
 
 ### Lifecycle
 
@@ -205,7 +224,7 @@ Only the hook's own entries are added or removed; every other setting and hook i
 How it behaves:
 
 1. When you submit a prompt (`UserPromptSubmit`), it fingerprints the frontmatter of every file in `product/tickets/`, `product/decisions/` and `product/implementations/`. Projects without a `product/tickets/` directory are ignored.
-2. When the agent stops (`Stop`), it checks whether any frontmatter changed during the turn (edited, created or deleted files; body-only edits don't count). If so, it runs the same checks as `/pm-lint` (duplicate IDs, file names, relationships, decisions, implementation tickets, ready statuses), without changing anything.
+2. When the agent stops (`Stop`), it checks whether any frontmatter changed during the turn (edited, created or deleted files; body-only edits don't count). If so, it runs the same checks as `/pm-lint` (duplicate IDs, file names, relationships, decisions, implementation tickets, acceptance criterion IDs, ready statuses), without changing anything.
 3. If the checks find problems, the agent isn't allowed to stop: it gets the report and runs `/pm-lint`, which asks you before fixing anything. If problems remain after that, you only get a warning, so the hook can't loop.
 
 Snapshots are kept in `${XDG_STATE_HOME:-~/.local/state}/pm-ai/hooks/` and cleaned up after 7 days.
@@ -263,7 +282,7 @@ To try your changes from other projects, install the skills from this clone (see
 | `skills/<name>/scripts/`   | Python scripts the skill runs                                                                                                                                                        |
 | `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `ticket.md`, `decision.md`, ...)                                                                                                   |
 | `templates/`               | Files shared by several skills: the implementation ticket template (`implementation.md`)                                                                                            |
-| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), `sync_ready_status.py` |
+| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), implementation tickets (`pm_implementations.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), acceptance criteria (`pm_criteria.py`, `number_criteria.py`), `sync_ready_status.py` |
 | `tests/<name>/`            | Tests for a skill's scripts (`tests/pm_lint/`, ...); `tests/scripts/` tests the shared code                                                                                          |
 | `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_ticket`, `write_decision`, ...                                                                                  |
 | `hooks/`                   | The pm-lint agent hook (`pm_lint_hook.py`) and the script that registers it in the agents' settings (`register_hooks.py`)                                                            |

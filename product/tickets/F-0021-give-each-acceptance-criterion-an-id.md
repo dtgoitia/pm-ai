@@ -2,8 +2,9 @@
 id: F-0021
 title: Give each acceptance criterion an ID
 type: feature
-status: ready
+status: done
 created: 2026-11-29T20:18:07+01:00
+completed: 2026-12-05T21:09:35+01:00
 related_to: [Q-0015]
 blocks: [F-0013, F-0017]
 blocked_by: []
@@ -28,13 +29,13 @@ Every acceptance criterion of a feature or technical ticket has an ID: the ticke
 
 ## Acceptance criteria
 
-- [ ] Each acceptance criterion of a feature or technical ticket is written as `- [ ] <ticket ID>-<n>: <criterion>` (checked ones as `- [x] …`)
-- [ ] A bundled script gives every unnumbered criterion of a feature or technical ticket the next ID, starting at the highest number in the ticket + 1, and leaves existing IDs unchanged
-- [ ] Deleting or reordering criteria and running the script again doesn't change the remaining criteria's IDs
-- [ ] The script leaves the criteria of question tickets unnumbered
-- [ ] `/pm-refine` and `/pm-capture` run the script after writing acceptance criteria
-- [ ] `/pm-lint` flags any criterion in a feature or technical ticket that has no ID, an ID used twice in the same ticket, or an ID with another ticket's prefix
-- [ ] Every existing feature and technical ticket has its criteria numbered
+- [ ] F-0021-1: Each acceptance criterion of a feature or technical ticket is written as `- [ ] <ticket ID>-<n>: <criterion>` (checked ones as `- [x] …`)
+- [ ] F-0021-2: A bundled script gives every unnumbered criterion of a feature or technical ticket the next ID, starting at the highest number in the ticket + 1, and leaves existing IDs unchanged
+- [ ] F-0021-3: Deleting or reordering criteria and running the script again doesn't change the remaining criteria's IDs
+- [ ] F-0021-4: The script leaves the criteria of question tickets unnumbered
+- [ ] F-0021-5: `/pm-refine` and `/pm-capture` run the script after writing acceptance criteria
+- [ ] F-0021-6: `/pm-lint` flags any criterion in a feature or technical ticket that has no ID, an ID used twice in the same ticket, or an ID with another ticket's prefix
+- [ ] F-0021-7: Every existing feature and technical ticket has its criteria numbered
 
 ## Open questions
 

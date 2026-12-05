@@ -22,9 +22,9 @@ Every script and the hook have pytest tests under `tests/`. A Nix flake provides
 
 ## Acceptance criteria
 
-- [x] Tests cover each skill's scripts, the shared scripts and the hook
-- [x] Pre-commit runs pytest with a Nix-provided Python
-- [x] Markdown and Nix files are formatted and linted on commit
+- [x] T-0001-1: Tests cover each skill's scripts, the shared scripts and the hook
+- [x] T-0001-2: Pre-commit runs pytest with a Nix-provided Python
+- [x] T-0001-3: Markdown and Nix files are formatted and linted on commit
 
 ## Open questions
 

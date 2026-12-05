@@ -22,9 +22,9 @@ Every script referenced by a `SKILL.md` exists inside the skill (a thin wrapper 
 
 ## Acceptance criteria
 
-- [x] Every script path in a `SKILL.md` resolves from the installed skill directory
-- [x] Shared scripts are found through symlinks
-- [x] Covered by `tests/test_installed_skill_paths.py`
+- [x] T-0002-1: Every script path in a `SKILL.md` resolves from the installed skill directory
+- [x] T-0002-2: Shared scripts are found through symlinks
+- [x] T-0002-3: Covered by `tests/test_installed_skill_paths.py`
 
 ## Open questions
 

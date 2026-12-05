@@ -22,12 +22,12 @@ Ideas are too vague for an agent to implement; they need a problem, behaviour, a
 
 ## Acceptance criteria
 
-- [x] Only `idea` and `clarifying` tickets can be refined
-- [x] `check` lists what keeps the ticket from being ready
-- [x] Relationships are written on both tickets and cycles are refused
-- [x] The ready status is set by the script, only after the user approves
-- [x] Unanswered questions stay in `## Open questions` and keep the ticket `clarifying`
-- [x] The skill is referenced in `README.md`
+- [x] F-0003-1: Only `idea` and `clarifying` tickets can be refined
+- [x] F-0003-2: `check` lists what keeps the ticket from being ready
+- [x] F-0003-3: Relationships are written on both tickets and cycles are refused
+- [x] F-0003-4: The ready status is set by the script, only after the user approves
+- [x] F-0003-5: Unanswered questions stay in `## Open questions` and keep the ticket `clarifying`
+- [x] F-0003-6: The skill is referenced in `README.md`
 
 ## Open questions
 

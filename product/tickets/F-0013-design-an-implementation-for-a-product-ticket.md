@@ -2,7 +2,7 @@
 id: F-0013
 title: Design an implementation for a product ticket
 type: feature
-status: ready_but_blocked
+status: ready
 created: 2026-11-25T19:45:48+01:00
 related_to: []
 blocks: [F-0018]

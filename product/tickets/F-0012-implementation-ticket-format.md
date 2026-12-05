@@ -43,9 +43,9 @@ An implementation ticket, one per product ticket being implemented (PDR-0006), s
 
 ## Acceptance criteria
 
-- [ ] `README.md` documents the implementation ticket format: location, frontmatter fields and their values, and sections
-- [ ] A template for the implementation ticket exists for the workflow skills to create new ones from
-- [ ] `/pm-lint` flags an implementation ticket whose `product_ticket` doesn't match its file name or doesn't exist, whose `status` isn't one of the ten values, or whose failure counts aren't non-negative integers
+- [ ] F-0012-1: `README.md` documents the implementation ticket format: location, frontmatter fields and their values, and sections
+- [ ] F-0012-2: A template for the implementation ticket exists for the workflow skills to create new ones from
+- [ ] F-0012-3: `/pm-lint` flags an implementation ticket whose `product_ticket` doesn't match its file name or doesn't exist, whose `status` isn't one of the ten values, or whose failure counts aren't non-negative integers
 
 ## Open questions
 

@@ -22,12 +22,12 @@ Structural checks can't see that two tickets contradict each other, duplicate wo
 
 ## Acceptance criteria
 
-- [x] Suggests `/pm-lint` first when structural checks fail
-- [x] Every finding quotes its evidence
-- [x] All findings are reported before anything is fixed
-- [x] Decision outcomes are never edited
-- [x] Slugs and ready statuses are re-synced after fixes
-- [x] The skill is referenced in `README.md`
+- [x] F-0009-1: Suggests `/pm-lint` first when structural checks fail
+- [x] F-0009-2: Every finding quotes its evidence
+- [x] F-0009-3: All findings are reported before anything is fixed
+- [x] F-0009-4: Decision outcomes are never edited
+- [x] F-0009-5: Slugs and ready statuses are re-synced after fixes
+- [x] F-0009-6: The skill is referenced in `README.md`
 
 ## Open questions
 

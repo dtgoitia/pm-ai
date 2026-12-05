@@ -273,3 +273,12 @@ def test_implementation_ticket_change_with_problems_blocks_the_stop(write_ticket
     implementation.write_text(implementation.read_text().replace("status: coding", "status: implementing"))
 
     assert_blocked(hook("check"), "invalid status: F-0001.md has status implementing")
+
+
+def test_criterion_without_id_is_reported(write_ticket, hook):
+    hook("snapshot")
+
+    write_ticket("F-0001-a.md", "---\nid: F-0001\ntitle: a\ntype: feature\nstatus: ready\n---\n\n"
+                                "## Acceptance criteria\n\n- [ ] no id\n")
+
+    assert_blocked(hook("check"), "missing ID: F-0001 has a criterion without an ID")

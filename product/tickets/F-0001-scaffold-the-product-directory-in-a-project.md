@@ -22,10 +22,10 @@ Before using the other skills, a project needs the `product/` structure they exp
 
 ## Acceptance criteria
 
-- [x] Creates the missing directories and `vision.md`, and lists each path as created or existing
-- [x] Never overwrites an existing `vision.md` unless `--force` is passed
-- [x] Scaffolds into the current directory when no target is given
-- [x] The skill is referenced in `README.md`
+- [x] F-0001-1: Creates the missing directories and `vision.md`, and lists each path as created or existing
+- [x] F-0001-2: Never overwrites an existing `vision.md` unless `--force` is passed
+- [x] F-0001-3: Scaffolds into the current directory when no target is given
+- [x] F-0001-4: The skill is referenced in `README.md`
 
 ## Open questions
 

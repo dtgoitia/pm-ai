@@ -22,12 +22,12 @@ Raw ideas get lost unless they are recorded in a consistent, typed format.
 
 ## Acceptance criteria
 
-- [x] The type is confirmed by the user before the ticket is created
-- [x] The ID is the next free one for its prefix, scanning file names and frontmatter
-- [x] The file is `<id>-<slug>.md` and uses the ticket template verbatim
-- [x] Only what the user said is written; nothing is invented
-- [x] Suggests `/pm-init` when `product/` doesn't exist
-- [x] The skill is referenced in `README.md`
+- [x] F-0002-1: The type is confirmed by the user before the ticket is created
+- [x] F-0002-2: The ID is the next free one for its prefix, scanning file names and frontmatter
+- [x] F-0002-3: The file is `<id>-<slug>.md` and uses the ticket template verbatim
+- [x] F-0002-4: Only what the user said is written; nothing is invented
+- [x] F-0002-5: Suggests `/pm-init` when `product/` doesn't exist
+- [x] F-0002-6: The skill is referenced in `README.md`
 
 ## Open questions
 

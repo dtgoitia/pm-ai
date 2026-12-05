@@ -22,12 +22,12 @@ Shipped features get retired and unbuilt ideas get dropped; the reason and the r
 
 ## Acceptance criteria
 
-- [x] An already deprecated ticket is refused
-- [x] Replacements that are unknown, deprecated, the ticket itself or would close a cycle are refused
-- [x] A missing replacement can be captured on the spot
-- [x] The rationale comes from the user
-- [x] `relink` / `unlink` re-derive the dependent's ready status
-- [x] The skill is referenced in `README.md`
+- [x] F-0007-1: An already deprecated ticket is refused
+- [x] F-0007-2: Replacements that are unknown, deprecated, the ticket itself or would close a cycle are refused
+- [x] F-0007-3: A missing replacement can be captured on the spot
+- [x] F-0007-4: The rationale comes from the user
+- [x] F-0007-5: `relink` / `unlink` re-derive the dependent's ready status
+- [x] F-0007-6: The skill is referenced in `README.md`
 
 ## Open questions
 

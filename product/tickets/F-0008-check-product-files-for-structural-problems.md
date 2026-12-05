@@ -22,11 +22,11 @@ Hand edits and agent mistakes corrupt the product files: duplicate IDs, stale fi
 
 ## Acceptance criteria
 
-- [x] Duplicate IDs are re-assigned only with the user's confirmation
-- [x] Slug renames and ready statuses are fixed deterministically after a dry run
-- [x] Relationship and decision problems are fixed only after the user confirms
-- [x] Ready statuses are synced only once relationships are clean
-- [x] The skill is referenced in `README.md`
+- [x] F-0008-1: Duplicate IDs are re-assigned only with the user's confirmation
+- [x] F-0008-2: Slug renames and ready statuses are fixed deterministically after a dry run
+- [x] F-0008-3: Relationship and decision problems are fixed only after the user confirms
+- [x] F-0008-4: Ready statuses are synced only once relationships are clean
+- [x] F-0008-5: The skill is referenced in `README.md`
 
 ## Open questions
 

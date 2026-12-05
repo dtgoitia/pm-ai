@@ -44,4 +44,12 @@ Guides the user to turn a raw idea into a new product ticket file in `product/ti
    - `created`: the current timestamp in ISO 8601 with UTC offset (e.g. `date -Iseconds`)
    - body sections: whatever the user already said about the idea; leave the rest for `/pm-refine`. Don't invent requirements.
 
+   If you wrote acceptance criteria, number them:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/number_criteria.py <ID>
+   ```
+
+   It gives each criterion of a feature or technical ticket an ID (`- [ ] <ID>-<n>: …`); question tickets are left alone.
+
 6. **Confirm.** Tell the user the ticket's ID and file path.

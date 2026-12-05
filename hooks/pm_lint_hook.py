@@ -94,6 +94,7 @@ def lint(product_dir: Path) -> list[str]:
         (LINT_SCRIPTS / "check_relations.py", (), None),
         (LINT_SCRIPTS / "check_decisions.py", (), None),
         (LINT_SCRIPTS / "check_implementations.py", (), None),
+        (LINT_SCRIPTS / "check_criteria.py", (), None),
         (SHARED_SCRIPTS / "sync_ready_status.py", ("--dry-run",), "would update:"),
     ]:
         result = run(script, *args)

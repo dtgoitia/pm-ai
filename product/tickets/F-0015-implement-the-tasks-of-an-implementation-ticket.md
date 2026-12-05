@@ -2,7 +2,7 @@
 id: F-0015
 title: Implement the tasks of an implementation ticket
 type: feature
-status: ready_but_blocked
+status: ready
 created: 2026-11-25T19:45:48+01:00
 related_to: [F-0022]
 blocks: [F-0018]

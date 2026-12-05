@@ -1,0 +1,121 @@
+"""Read and change implementation tickets (product/implementations/<product ticket ID>.md).
+
+Shared by the dev-* skills. Status changes only follow the implementation
+loop's transitions (PDR-0010), and tasks are a numbered checklist whose
+numbers are never reused (PDR-0009).
+"""
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from pm_tickets import IMPLEMENTATION_STATUSES, parse_frontmatter, set_field
+
+# The status changes the loop allows, from each status (README lifecycle, PDR-0010).
+TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "designing_implementation": ("implementation_designed",),
+    "implementation_designed": ("tasking_up",),
+    "tasking_up": ("tasked_up",),
+    "tasked_up": ("coding",),
+    "coding": ("coded",),
+    "coded": ("verifying_implementation",),
+    "verifying_implementation": ("implementation_verified",),
+    "implementation_verified": ("verifying_product", "tasking_up"),
+    "verifying_product": ("product_verified",),
+    "product_verified": ("designing_implementation",),
+}
+assert set(TRANSITIONS) == set(IMPLEMENTATION_STATUSES)
+
+TASK_RE = re.compile(r"^- \[([ xX])\] (\d+)\. (.*)$")
+COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+class Refused(Exception):
+    def __init__(self, message: str, code: int = 1):
+        super().__init__(message)
+        self.code = code
+
+
+@dataclass
+class Task:
+    number: int
+    done: bool
+    text: str
+
+
+def implementation_path(product_dir: Path, product_ticket: str) -> Path:
+    path = product_dir / "implementations" / f"{product_ticket}.md"
+    if not path.is_file():
+        raise Refused(f"no implementation ticket for {product_ticket} ({path})", code=2)
+    return path
+
+
+def read_status(path: Path) -> str | None:
+    status = parse_frontmatter(path.read_text(encoding="utf-8")).get("status")
+    return status if isinstance(status, str) and status else None
+
+
+def require_status(path: Path, product_ticket: str, status: str) -> None:
+    current = read_status(path)
+    if current != status:
+        raise Refused(f"{product_ticket} is {current or 'without a status'}, not {status} ({path})")
+
+
+def move(path: Path, from_status: str, to_status: str) -> None:
+    """Change the status from `from_status` to `to_status`, if the ticket is there and the loop allows it."""
+    if to_status not in TRANSITIONS.get(from_status, ()):
+        raise Refused(f"the implementation loop doesn't allow {from_status} -> {to_status}")
+    current = read_status(path)
+    if current != from_status:
+        raise Refused(f"{path.stem} is {current or 'without a status'}, not {from_status} ({path})")
+    set_field(path, "status", to_status)
+
+
+def _section_bounds(lines: list[str], name: str) -> tuple[int, int] | None:
+    """(first line after the heading, index of the next heading) of `## <name>`, or None."""
+    start = next((i + 1 for i, line in enumerate(lines) if line.rstrip() == f"## {name}"), None)
+    if start is None:
+        return None
+    end = next((i for i in range(start, len(lines)) if re.match(r"^#{1,2} ", lines[i])), len(lines))
+    return start, end
+
+
+def section(text: str, name: str) -> str:
+    """The content of `## <name>`, without HTML comments and surrounding blank lines ("" if missing)."""
+    lines = text.splitlines()
+    bounds = _section_bounds(lines, name)
+    if bounds is None:
+        return ""
+    return COMMENT_RE.sub("", "\n".join(lines[bounds[0]:bounds[1]])).strip()
+
+
+def tasks(text: str) -> list[Task]:
+    return [Task(int(m.group(2)), m.group(1) != " ", m.group(3))
+            for line in section(text, "Tasks").splitlines() if (m := TASK_RE.match(line))]
+
+
+def append_tasks(text: str, new: list[str]) -> tuple[str, list[int]]:
+    """Append unchecked tasks to `## Tasks`, numbered from the highest existing number + 1."""
+    new = [t.strip() for t in new if t.strip()]
+    if not new:
+        raise Refused("no tasks to append")
+    lines = text.splitlines(keepends=True)
+    bounds = _section_bounds([line.rstrip("\r\n") for line in lines], "Tasks")
+    if bounds is None:
+        raise Refused("the implementation ticket has no `## Tasks` section")
+    start, end = bounds
+    last = end
+    while last > start and not lines[last - 1].strip():
+        last -= 1
+    first = max((t.number for t in tasks(text)), default=0) + 1
+    numbers = list(range(first, first + len(new)))
+    added = [f"- [ ] {n}. {t}\n" for n, t in zip(numbers, new, strict=True)]
+    previous = lines[last - 1] if last > start else ""
+    separator = ["\n"] if previous.strip() and not TASK_RE.match(previous.rstrip("\r\n")) else []
+    if last > start and not previous.endswith("\n"):
+        lines[last - 1] += "\n"
+    if last == start:  # empty section: keep one blank line after the heading
+        separator = ["\n"]
+    trailing = ["\n"] if end < len(lines) else []
+    lines[last:end] = [*separator, *added, *trailing]
+    return "".join(lines), numbers

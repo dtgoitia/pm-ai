@@ -22,12 +22,12 @@ The user needs an overview of the work without changing anything.
 
 ## Acceptance criteria
 
-- [x] Never changes any file
-- [x] Ready tickets appear in the order `/pm-next` picks them
-- [x] Blocked tickets list their open blockers
-- [x] Questions are marked as answered by people
-- [x] Stale statuses are pointed to `/pm-lint`
-- [x] The skill is referenced in `README.md`
+- [x] F-0004-1: Never changes any file
+- [x] F-0004-2: Ready tickets appear in the order `/pm-next` picks them
+- [x] F-0004-3: Blocked tickets list their open blockers
+- [x] F-0004-4: Questions are marked as answered by people
+- [x] F-0004-5: Stale statuses are pointed to `/pm-lint`
+- [x] F-0004-6: The skill is referenced in `README.md`
 
 ## Open questions
 
