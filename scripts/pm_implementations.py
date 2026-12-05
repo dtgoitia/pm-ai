@@ -6,6 +6,7 @@ numbers are never reused (PDR-0009).
 """
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -196,3 +197,43 @@ def coverage_problems(proposal: str, criterion_ids: list[str]) -> list[str]:
     problems += [f"a check names {i}, which isn't a criterion of the product ticket"
                  for i in dict.fromkeys(named) if i not in criterion_ids]
     return problems
+
+
+# --- git -----------------------------------------------------------------------------------
+
+
+def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise Refused(f"git {' '.join(args)} failed: {result.stderr.strip()}")
+    return result
+
+
+def repo_root(product_dir: Path) -> Path:
+    """The root of the git repository (or worktree) holding the product directory."""
+    return Path(git(product_dir, "rev-parse", "--show-toplevel").stdout.strip())
+
+
+def run_check(repo: Path, command: str) -> int:
+    """Run a check command with a shell in the repository root; return its exit code.
+
+    Its output goes to stderr, so it never mixes with a script's own output (e.g. JSON)."""
+    return subprocess.run(command, shell=True, cwd=repo, check=False, stdout=2).returncode
+
+
+# --- verification notes (PDR-0007) ------------------------------------------------------------
+
+NO_ERRORS = "No errors found"
+
+
+def notes_problem(notes: str) -> str | None:
+    """Why `notes` isn't a valid verification outcome: list items, or exactly "No errors found"."""
+    notes = notes.strip()
+    if not notes:
+        return "the notes are empty: write the errors found, or \"No errors found\""
+    if notes == NO_ERRORS:
+        return None
+    for line in notes.splitlines():
+        if line.strip() and not line.startswith(("- ", "  ")):
+            return f"not a list item: {line!r}; write one `- ` item per error, or \"{NO_ERRORS}\""
+    return None

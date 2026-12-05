@@ -28,25 +28,17 @@ from pm_implementations import (  # noqa: E402
     Task,
     check_task,
     checks,
+    git,
     implementation_path,
     move,
+    repo_root,
     require_status,
+    run_check,
     section,
     tasks,
 )
 
 STATUS = "coding"
-
-
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
-    if result.returncode != 0:
-        raise Refused(f"git {' '.join(args)} failed: {result.stderr.strip()}")
-    return result
-
-
-def repo_root(product_dir: Path) -> Path:
-    return Path(git(product_dir, "rev-parse", "--show-toplevel").stdout.strip())
 
 
 def next_task(found: list[Task]) -> Task | None:
@@ -60,10 +52,6 @@ def require_next(product_ticket: str, path: Path, number: int) -> Task:
     if task.number != number:
         raise Refused(f"task {task.number} comes first: tasks are coded in order")
     return task
-
-
-def run_check(repo: Path, command: str) -> int:
-    return subprocess.run(command, shell=True, cwd=repo, check=False).returncode
 
 
 def commit(repo: Path, message: str, exclude: Path | None = None) -> str:

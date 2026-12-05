@@ -2,8 +2,9 @@
 id: F-0016
 title: Verify the implementation against its proposal
 type: feature
-status: ready
+status: done
 created: 2026-11-25T19:45:48+01:00
+completed: 2026-12-05T22:52:39+01:00
 related_to: []
 blocks: [F-0018]
 blocked_by: [F-0012, Q-0015]

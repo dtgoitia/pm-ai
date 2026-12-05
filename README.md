@@ -57,6 +57,10 @@ Development skills (`dev-`), the steps of the [implementation loop](#implementat
   - runs only on an implementation ticket at `coding`, and moves it to `verifying_implementation` once every task is checked
   - for each task, commits its failing tests, then the code that makes them pass, both tagged with the task ID (`<product ticket ID>-T<n>`)
   - stops and asks the user when a task can't be done
+- [`dev-verify-implementation`](./skills/dev-verify-implementation/): checks that the code matches the implementation ticket's Proposed implementation
+  - runs only on an implementation ticket at `verifying_implementation`, and stops at `implementation_verified`
+  - runs every check, and compares the branch's changes with the design: missing or different parts, missing or failing checks, and drift
+  - records one item per misalignment in the implementation verification notes, or "No errors found"
 
 ## Ticket
 
