@@ -61,6 +61,10 @@ Development skills (`dev-`), the steps of the [implementation loop](#implementat
   - runs only on an implementation ticket at `verifying_implementation`, and stops at `implementation_verified`
   - runs every check, and compares the branch's changes with the design: missing or different parts, missing or failing checks, and drift
   - records one item per misalignment in the implementation verification notes, or "No errors found"
+- [`dev-verify-product`](./skills/dev-verify-product/): checks that the implementation satisfies the product ticket's acceptance criteria
+  - runs only on an implementation ticket at `verifying_product`, and stops at `product_verified`
+  - runs every check and trusts the passing ones; judges the criteria marked as not deterministically checkable; reports criteria neither checked nor marked
+  - records one item per unmet criterion in the product verification notes, or "No errors found", followed by the criteria it judged
 
 ## Ticket
 

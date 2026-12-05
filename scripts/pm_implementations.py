@@ -237,3 +237,36 @@ def notes_problem(notes: str) -> str | None:
         if line.strip() and not line.startswith(("- ", "  ")):
             return f"not a list item: {line!r}; write one `- ` item per error, or \"{NO_ERRORS}\""
     return None
+
+
+JUDGED_HEADING = "Judged rather than checked:"
+CRITERION_ITEM_RE = re.compile(r"^- [A-Z]-\d{4,}-\d+: ")
+
+
+def product_notes_problem(notes: str, judged_ids: list[str]) -> str | None:
+    """Why `notes` isn't a valid product verification outcome (PDR-0007, PDR-0008).
+
+    The outcome is one `- <criterion ID>: …` item per unmet criterion, or exactly
+    "No errors found", followed by a `Judged rather than checked:` list naming
+    every criterion that isn't deterministically checkable.
+    """
+    notes = notes.strip()
+    if not notes:
+        return f"the notes are empty: write the unmet criteria, or \"{NO_ERRORS}\""
+    head, _, judged = notes.partition(JUDGED_HEADING)
+    head = head.strip()
+    if head != NO_ERRORS:
+        if not head:
+            return f"the outcome is missing: write the unmet criteria, or \"{NO_ERRORS}\", before {JUDGED_HEADING!r}"
+        for line in head.splitlines():
+            if not line.strip() or line.startswith("  "):
+                continue
+            if not line.startswith("- "):
+                return f"not a list item: {line!r}; write one `- <criterion ID>: …` item per unmet criterion"
+            if not CRITERION_ITEM_RE.match(line):
+                return f"each item must start with the criterion ID (`- F-0001-2: …`): {line!r}"
+    listed = {m.group(0)[2:-2] for line in judged.splitlines() if (m := CRITERION_ITEM_RE.match(line))}
+    for criterion in judged_ids:
+        if criterion not in listed:
+            return f"{criterion} isn't listed as judged: add it under {JUDGED_HEADING!r} with its verdict"
+    return None

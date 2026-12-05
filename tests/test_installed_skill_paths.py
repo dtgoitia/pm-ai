@@ -145,3 +145,15 @@ def test_verify_implementation_runs_from_symlinked_skill(installed, product, wri
                            "finish", "F-0001")
 
     assert result.returncode == 0, result.stderr
+
+
+def test_verify_product_runs_from_symlinked_skill(installed, product, write_ticket):
+    ticket(write_ticket, "F-0001", "in_progress")
+    (product / "implementations").mkdir()
+    (product / "implementations" / "F-0001.md").write_text(
+        "---\nproduct_ticket: F-0001\nstatus: verifying_product\n---\n\n## Product verification notes\n\n"
+        "No errors found\n", encoding="utf-8")
+
+    result = run_installed(installed, product, "dev-verify-product", "verify_product.py", "finish", "F-0001")
+
+    assert result.returncode == 0, result.stderr
