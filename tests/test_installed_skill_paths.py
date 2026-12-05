@@ -157,3 +157,10 @@ def test_verify_product_runs_from_symlinked_skill(installed, product, write_tick
     result = run_installed(installed, product, "dev-verify-product", "verify_product.py", "finish", "F-0001")
 
     assert result.returncode == 0, result.stderr
+
+
+def test_worktree_wrapper_runs_from_symlinked_skill(installed, product, write_ticket):
+    result = run_installed(installed, product, "pm-next", "worktree.py", "--help")
+
+    assert result.returncode == 0, result.stderr
+    assert "worktree" in result.stdout

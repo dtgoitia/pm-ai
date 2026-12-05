@@ -80,3 +80,15 @@ def make_run(product: Path) -> Callable[[Path], Callable[..., subprocess.Complet
         return run_script
 
     return make
+
+
+# Git exports these to hooks (e.g. GIT_INDEX_FILE=.git/index when pytest runs as a pre-commit hook). Inherited by
+# the git commands the tests run in their own temporary repositories, they'd point at this repository instead.
+GIT_REPO_VARIABLES = ("GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR",
+                      "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX")
+
+
+@pytest.fixture(autouse=True)
+def isolated_git(monkeypatch):
+    for name in GIT_REPO_VARIABLES:
+        monkeypatch.delenv(name, raising=False)

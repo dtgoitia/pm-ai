@@ -2,8 +2,9 @@
 id: F-0022
 title: Run each implementation in its own worktree
 type: feature
-status: ready
+status: done
 created: 2026-12-05T19:12:02+01:00
+completed: 2026-12-05T23:12:52+01:00
 related_to: [F-0015, F-0019, Q-0018]
 blocks: [F-0018]
 blocked_by: []

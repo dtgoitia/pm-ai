@@ -2,7 +2,7 @@
 id: F-0018
 title: Drive the implementation loop from the ticket's status
 type: feature
-status: ready_but_blocked
+status: ready
 created: 2026-11-25T19:45:48+01:00
 related_to: [F-0005, F-0006, F-0012]
 blocks: []

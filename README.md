@@ -189,6 +189,17 @@ Sections:
 
 `/pm-lint` flags an implementation ticket whose `product_ticket` is missing, doesn't match its file name or doesn't exist, whose `status` isn't one of the ten values, or whose failure counts aren't non-negative integers.
 
+#### Worktrees and branches
+
+Each implementation attempt runs in its own git worktree, on its own development branch, so several agents can work in the repository at once and every failed verification leaves a trail to inspect (PDR-0012). `scripts/worktree.py` does the git work for `/dev-implement` (`pm-next/scripts/worktree.py` until `/pm-next` becomes `/dev-implement`):
+
+- **Claim:** the product ticket's `in_progress` status is committed on the main branch before the worktree is created, so agents in other worktrees see it.
+- **Location and naming:** the worktree is `.worktrees/<product ticket ID>-<n>/` on a new branch `dev/<product ticket ID>-<n>`, where `<n>` is the attempt number, starting at 1: a later attempt never collides with a kept one. `.worktrees/` is listed in `.git/info/exclude`, so ignoring it needs no commit.
+- **Commit trail:** the implementation ticket is created in the worktree, and every implementation ticket status change is committed on the development branch, together with what the step just wrote (on any `dev/` branch, the status change commits everything); `/dev-code` adds a commit for each task's tests and one for its code.
+- **Finishing:** when both verifications pass, the main branch is merged into the development branch and every check runs again. The branch then reaches the main branch as a single squashed commit, which marks the product ticket done and deletes the implementation ticket, and the worktree and branch are removed.
+- **Kept for inspection:** on a merge conflict, a check failing after the main branch was merged, or any other stop for the user, the worktree and branch are kept. When `/dev-design` sends the product ticket back to `clarifying`, that change is committed on the main branch, and the worktree and branch are kept too; the next attempt uses `<n>+1`.
+- **Cleanup** of kept worktrees and branches is left to the user (`git worktree remove`, `git branch -D`).
+
 ### Frontmatter possible values
 
 - `type`: feature | technical | question
@@ -309,7 +320,7 @@ To try your changes from other projects, install the skills from this clone (see
 | `skills/<name>/scripts/`   | Python scripts the skill runs                                                                                                                                                        |
 | `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `ticket.md`, `decision.md`, ...)                                                                                                   |
 | `templates/`               | Files shared by several skills: the implementation ticket template (`implementation.md`)                                                                                            |
-| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), implementation tickets (`pm_implementations.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), acceptance criteria (`pm_criteria.py`, `number_criteria.py`), `sync_ready_status.py` |
+| `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), implementation tickets (`pm_implementations.py`), worktrees and branches (`worktree.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), acceptance criteria (`pm_criteria.py`, `number_criteria.py`), `sync_ready_status.py` |
 | `tests/<name>/`            | Tests for a skill's scripts (`tests/pm_lint/`, ...); `tests/scripts/` tests the shared code                                                                                          |
 | `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_ticket`, `write_decision`, ...                                                                                  |
 | `hooks/`                   | The pm-lint agent hook (`pm_lint_hook.py`) and the script that registers it in the agents' settings (`register_hooks.py`)                                                            |
