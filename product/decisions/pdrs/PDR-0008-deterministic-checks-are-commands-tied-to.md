@@ -19,15 +19,15 @@ The Proposed implementation of an implementation ticket includes deterministic c
 - **Criteria that can't be checked deterministically:** the Proposed implementation marks them explicitly. "Verify product" judges them itself, without asking the user to confirm, and says so in its notes.
 - **Responsibilities:**
   - "Design implementation" specifies the checks.
-  - "Implement" writes them, tests first.
-  - "Verify implementation" confirms they exist as specified.
+  - "Code" writes them, tests first.
+  - "Verify implementation" confirms they exist as specified, runs them, and makes sure they pass.
   - "Verify product" runs them.
 
 ## Consequences
 
 - A command works in any project, whatever its toolchain, while still letting projects with a test suite keep the checks as regression tests.
 - "Verify product" can report which acceptance criteria fail, and which ones were judged rather than checked (F-0017).
-- "Verify implementation" treats a missing or different check as a misalignment with the Proposed implementation (F-0016).
+- "Verify implementation" treats a missing or different check, or a failing one, as a misalignment with the Proposed implementation (F-0016).
 - The skills in F-0013 and F-0015 follow these responsibilities.
 - How a test refers to a criterion's ID (test name, comment, marker...) is left to each project and to "design implementation", since pm-ai can't assume a test framework.
 - In a project without a test suite, the checks live only in the implementation ticket and are deleted with it, so they verify the change once but don't guard against regressions.
@@ -36,3 +36,5 @@ The Proposed implementation of an implementation ticket includes deterministic c
 
 - 2026-11-29: decided with the user while refining Q-0015.
 - 2026-11-29: amended the stable-ID rule while refining F-0021: "a number is never reused" became "a new criterion takes the highest number in the ticket + 1", so the highest-numbered criterion's number can be reused after it is deleted.
+- 2026-12-05: amended while refining F-0016: "verify implementation" also runs the checks and makes sure they pass.
+- 2026-12-05: amended with the user: the implement step became the code step (PDR-0011).

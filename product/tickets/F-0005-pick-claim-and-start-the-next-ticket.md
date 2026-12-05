@@ -5,7 +5,7 @@ type: feature
 status: done
 created: 2026-11-15T19:25:01+01:00
 completed: 2026-11-15T19:25:01+01:00
-related_to: [F-0004, F-0019]
+related_to: [F-0004, F-0018, F-0019]
 blocks: []
 blocked_by: [Q-0004, Q-0007]
 supersedes: []

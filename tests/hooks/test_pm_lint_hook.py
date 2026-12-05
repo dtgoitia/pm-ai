@@ -257,3 +257,19 @@ def test_bad_input_is_a_non_blocking_error(raw_hook, stdin):
 
     assert result.returncode == 1
     assert "pm_lint_hook" in result.stderr
+
+
+# --- implementation tickets -----------------------------------------------------------------
+
+
+def test_implementation_ticket_change_with_problems_blocks_the_stop(write_ticket, product, hook):
+    write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="in_progress")
+    (product / "implementations").mkdir()
+    implementation = product / "implementations" / "F-0001.md"
+    implementation.write_text("---\nproduct_ticket: F-0001\nstatus: coding\nimplementation_verification_failures: 0\n"
+                              "product_verification_failures: 0\n---\n", encoding="utf-8")
+    hook("snapshot")
+
+    implementation.write_text(implementation.read_text().replace("status: coding", "status: implementing"))
+
+    assert_blocked(hook("check"), "invalid status: F-0001.md has status implementing")

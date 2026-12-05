@@ -113,6 +113,43 @@ def load_decisions(product_dir: Path) -> list[Decision]:
     return decisions
 
 
+# The statuses an implementation ticket goes through, in the order of the implementation loop (PDR-0010).
+IMPLEMENTATION_STATUSES = (
+    "designing_implementation",
+    "implementation_designed",
+    "tasking_up",
+    "tasked_up",
+    "coding",
+    "coded",
+    "verifying_implementation",
+    "implementation_verified",
+    "verifying_product",
+    "product_verified",
+)
+FAILURE_COUNT_FIELDS = ("implementation_verification_failures", "product_verification_failures")
+
+
+@dataclass
+class Implementation:
+    path: Path
+    product_ticket: str | None  # the ID of the product ticket it implements
+    status: str | None
+    failure_counts: dict[str, str | None]  # FAILURE_COUNT_FIELDS -> raw value
+
+
+def load_implementations(product_dir: Path) -> list[Implementation]:
+    """Implementation tickets in <product_dir>/implementations/ (none if the directory is missing)."""
+    implementations = []
+    for path in sorted((product_dir / "implementations").glob("*.md")):
+        try:
+            fm = parse_frontmatter(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            fm = {}
+        counts = {field: _str(fm.get(field)) for field in FAILURE_COUNT_FIELDS}
+        implementations.append(Implementation(path, _str(fm.get("product_ticket")), _str(fm.get("status")), counts))
+    return implementations
+
+
 _FIELD_LINE_RE = re.compile(r"""^([\w-]+:[ \t]*)(?:(["'])(.*?)\2|(.*?))([ \t]+#.*)?$""")
 
 

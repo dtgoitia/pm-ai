@@ -4,7 +4,8 @@
 Works with Claude Code and Codex, which send the same JSON on stdin.
 
   snapshot  (UserPromptSubmit) fingerprint the frontmatter of every file in
-            product/tickets/ and product/decisions/ for this session
+            product/tickets/, product/decisions/ and product/implementations/
+            for this session
   check     (Stop) if any fingerprint changed during the turn (edited,
             created or deleted file), run the pm-lint checks. On problems,
             exit 2 with the report on stderr: the agent keeps working and
@@ -73,7 +74,7 @@ def frontmatter_of(path: Path) -> str:
 
 def fingerprints(product_dir: Path) -> dict[str, str]:
     result = {}
-    for sub in ("tickets", "decisions"):
+    for sub in ("tickets", "decisions", "implementations"):
         for path in sorted((product_dir / sub).rglob("*.md")):
             result[str(path.relative_to(product_dir))] = hashlib.sha256(frontmatter_of(path).encode()).hexdigest()
     return result
@@ -92,6 +93,7 @@ def lint(product_dir: Path) -> list[str]:
         (LINT_SCRIPTS / "sync_slugs.py", ("--dry-run",), "would rename:"),
         (LINT_SCRIPTS / "check_relations.py", (), None),
         (LINT_SCRIPTS / "check_decisions.py", (), None),
+        (LINT_SCRIPTS / "check_implementations.py", (), None),
         (SHARED_SCRIPTS / "sync_ready_status.py", ("--dry-run",), "would update:"),
     ]:
         result = run(script, *args)

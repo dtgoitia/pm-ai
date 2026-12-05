@@ -1,11 +1,11 @@
 ---
 name: pm-lint
-description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, stale `ready` / `ready_but_blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
+description: Check product ticket and decision files for corruption — duplicate IDs, file names whose slug no longer matches the ticket title, circular or out-of-sync relationships (blocks/blocked_by, supersedes/superseded_by), questions and decision records (PDR/ADR) that don't point at each other, malformed implementation tickets, stale `ready` / `ready_but_blocked` statuses — and help fix them. Use when the user runs /pm-lint or asks to check, validate, or clean up the product/ tickets.
 ---
 
 # pm-lint
 
-Detects inconsistencies in `product/tickets/` and in the decision records (PDRs in `product/decisions/pdrs/`, ADRs in `product/decisions/adrs/`). Run the bundled scripts (paths relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`.
+Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in `product/decisions/pdrs/`, ADRs in `product/decisions/adrs/`) and in the implementation tickets (`product/implementations/`). Run the bundled scripts (paths relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`.
 
 ## Steps
 
@@ -62,7 +62,22 @@ Detects inconsistencies in `product/tickets/` and in the decision records (PDRs 
 
    Don't fix these automatically. A misplaced decision is moved to its kind's directory (`git mv` when the project uses git) once the user confirms. For the rest, show the files involved (titles included), propose a fix and edit the frontmatter once the user confirms. For a missing decision, offer to write one the way `/pm-complete` does (step 3 of its instructions).
 
-5. **Ready statuses.** Run this only once step 3 reports no problems: unknown IDs and one-sided `blocks` / `blocked_by` pairs would make the result wrong.
+5. **Implementation tickets.**
+
+   ```bash
+   python3 <skill-base-dir>/scripts/check_implementations.py
+   ```
+
+   An implementation ticket is named after the product ticket it implements (`product/implementations/<product ticket ID>.md`). Lists on stderr (exit code 1 if any):
+   - **missing product ticket** — no `product_ticket` field
+   - **name mismatch** — `product_ticket` doesn't match the file name
+   - **unknown ID** — `product_ticket` names a ticket that doesn't exist
+   - **invalid status** — `status` isn't one of the implementation loop's ten statuses
+   - **invalid count** — `implementation_verification_failures` or `product_verification_failures` isn't a non-negative integer
+
+   Don't fix these automatically. Show the file and the problem, propose a fix (rename the file, correct the field) and edit once the user confirms.
+
+6. **Ready statuses.** Run this only once step 3 reports no problems: unknown IDs and one-sided `blocks` / `blocked_by` pairs would make the result wrong.
 
    ```bash
    python3 <skill-base-dir>/scripts/sync_ready_status.py --dry-run
@@ -70,4 +85,4 @@ Detects inconsistencies in `product/tickets/` and in the decision records (PDRs 
 
    It runs the repository's shared `scripts/sync_ready_status.py`. A ticket is `ready_but_blocked` while at least one of its blockers (from its `blocked_by` or another ticket's `blocks`) is neither `done` nor `deprecated`, and `ready` otherwise; no other status is touched. The fix is deterministic, so show the user the planned changes and apply them by running the script without `--dry-run`.
 
-6. **Summarize** what was found and what was fixed.
+7. **Summarize** what was found and what was fixed.

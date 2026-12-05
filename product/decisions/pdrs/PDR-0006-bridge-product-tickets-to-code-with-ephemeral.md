@@ -18,7 +18,7 @@ Today `/pm-next` claims a ticket and implements it in one go. There is no record
   - Tasks
   - Implementation verification notes
   - Product verification notes
-- The work goes through five steps, each a skill: design implementation → task up → implement → verify implementation → verify product.
+- The work goes through five steps, each a skill: design implementation → task up → code → verify implementation → verify product.
 - Two loops: misalignments found by verifying the implementation send the work back to task up (then implement); misalignments found by verifying the product send it back to design implementation. When both verifications pass, the implementation ticket is deleted and the product ticket is marked done.
 
 ## Consequences
@@ -29,3 +29,4 @@ Today `/pm-next` claims a ticket and implements it in one go. There is no record
 ## Notes / history
 
 - 2026-11-25: captured from the user's notes on the implementation workflow.
+- 2026-12-05: amended with the user: the implement step became the code step (PDR-0011).

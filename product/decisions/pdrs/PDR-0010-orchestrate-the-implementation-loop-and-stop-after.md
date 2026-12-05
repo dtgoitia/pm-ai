@@ -14,8 +14,8 @@ PDR-0006 splits the work into five step skills and two loops, but leaves open wh
 - **An orchestrating skill drives the implementation loop by itself.** The user doesn't invoke each step's skill.
 - **Each step skill moves the ticket through its own statuses, then starts the next step**, as in the README diagram:
   - "design implementation": `designing_implementation` → `implementation_designed` → `tasking_up`
-  - "task up": `tasking_up` → `tasked_up` → `implementing`
-  - "implement": `implementing` → `implemented` → `verifying_implementation`
+  - "task up": `tasking_up` → `tasked_up` → `coding`
+  - "code": `coding` → `coded` → `verifying_implementation`
 - **The verification skills stop at their `*_verified` status.** The orchestrating skill reads the notes and sets the next status:
   - at `implementation_verified`: "No errors found" → `verifying_product`; otherwise → `tasking_up`
   - at `product_verified`: "No errors found" → the loop ends; otherwise → `designing_implementation`
@@ -34,3 +34,4 @@ PDR-0006 splits the work into five step skills and two loops, but leaves open wh
 ## Notes / history
 
 - 2026-12-03: decided with the user while refining Q-0016.
+- 2026-12-05: amended with the user: the implement step became the code step, with statuses `coding` and `coded` (PDR-0011).

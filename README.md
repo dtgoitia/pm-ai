@@ -33,6 +33,7 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - detect cyclic dependencies
   - detect contradictory dependencies
   - check questions and their decision records point at each other
+  - check implementation tickets: product ticket, file name, status and failure counts
   - switch tickets between `ready` and `ready_but_blocked` as their blockers change
 - [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
   - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
@@ -74,8 +75,8 @@ Represents a product-related unit.
 2. `implementation_designed`: the desired implementation is clear and ready to be tasked_up
 3. `tasking_up`: started preparing the tasks to transition from the current implementation to the chosen implementation
 4. `tasked_up`: the tasks to transition from the current implementation to the chosen implementation are ready
-5. `implementing`: started executing tasks
-6. `implemented`: all tasks are completed
+5. `coding`: started executing tasks
+6. `coded`: all tasks are completed
 7. `verifying_implementation`: started checking that the current implementation matches the chosen implementation
 8. `implementation_verified`: finished checking that the current implementation matches the chosen implementation, whatever the outcome; the outcome (errors found, or "No errors found") is in the implementation verification notes
 9. `verifying_product`: started checking that the current implementation satisfies the acceptance criteria of the product ticket
@@ -89,8 +90,8 @@ stateDiagram-v2
     clarifying        --> ready             : <code>/pm-refine</code>
     clarifying        --> ready_but_blocked : <code>/pm-refine</code>
     ready_but_blocked --> ready
-    ready             --> designing_implementation : <code>/pm-next</code>
-    product_verified  --> done              : <code>/pm-complete</code><br>called by <code>/pm-next</code>
+    ready             --> designing_implementation : <code>/dev-implement</code>
+    product_verified  --> done              : <code>/pm-complete</code><br>called by <code>/dev-implement</code>
     done              --> deprecated        : <code>/pm-deprecate</code>
   }
 
@@ -99,30 +100,48 @@ stateDiagram-v2
     implementation_verified --> tasking_up              : implementation<br>errors
     product_verified        --> designing_implementation : product<br>errors
 
-    state "/design-implementation" as design {
+    state "/dev-design" as design {
       designing_implementation --> implementation_designed
       implementation_designed  --> tasking_up
     }
 
-    state "/task-up" as task {
+    state "/dev-task-up" as task {
       tasking_up --> tasked_up
-      tasked_up  --> implementing
+      tasked_up  --> coding
     }
 
-    state "/implement" as impl {
-      implementing --> implemented
-      implemented  --> verifying_implementation
+    state "/dev-code" as code {
+      coding --> coded
+      coded  --> verifying_implementation
     }
 
-    state "/verify-implementation" as verify_impl {
+    state "/dev-verify-implementation" as verify_impl {
       verifying_implementation --> implementation_verified
     }
 
-    state "/verify-product" as verify_product {
+    state "/dev-verify-product" as verify_product {
       verifying_product --> product_verified
     }
   }
 ```
+
+#### Implementation ticket format
+
+One implementation ticket per product ticket being implemented, at `product/implementations/<product ticket ID>.md` (e.g. `product/implementations/F-0012.md`). It has no ID of its own, and it is ephemeral: deleted once the product ticket is implemented. Workflow skills create it from [`templates/implementation.md`](./templates/implementation.md), titled `# Implementation of <product ticket ID>`.
+
+Frontmatter:
+
+- `product_ticket`: the ID of the product ticket it implements, matching the file name
+- `status`: one of the ten statuses of the [implementation ticket lifecycle](#implementation-ticket-lifecycle); `verifying_*` means a verification has started, `*_verified` that it is complete, whatever its outcome
+- `implementation_verification_failures` / `product_verification_failures`: how many times in a row each verification has failed, starting at 0
+
+Sections:
+
+- **Proposed implementation:** the target state, plus the deterministic checks. Each check is a command that passes when it exits 0 and names the acceptance criterion ID it covers. Every criterion is covered by at least one check, or is marked as not deterministically checkable.
+- **Tasks:** a numbered checklist (`- [ ] 1. …`). Numbers are never reused.
+- **Implementation verification notes** / **Product verification notes:** the errors found, or "No errors found". Empty means no outcome has been recorded yet.
+
+`/pm-lint` flags an implementation ticket whose `product_ticket` is missing, doesn't match its file name or doesn't exist, whose `status` isn't one of the ten values, or whose failure counts aren't non-negative integers.
 
 ### Frontmatter possible values
 
@@ -185,8 +204,8 @@ Only the hook's own entries are added or removed; every other setting and hook i
 
 How it behaves:
 
-1. When you submit a prompt (`UserPromptSubmit`), it fingerprints the frontmatter of every file in `product/tickets/` and `product/decisions/`. Projects without a `product/tickets/` directory are ignored.
-2. When the agent stops (`Stop`), it checks whether any frontmatter changed during the turn (edited, created or deleted files; body-only edits don't count). If so, it runs the same checks as `/pm-lint` (duplicate IDs, file names, relationships, decisions, ready statuses), without changing anything.
+1. When you submit a prompt (`UserPromptSubmit`), it fingerprints the frontmatter of every file in `product/tickets/`, `product/decisions/` and `product/implementations/`. Projects without a `product/tickets/` directory are ignored.
+2. When the agent stops (`Stop`), it checks whether any frontmatter changed during the turn (edited, created or deleted files; body-only edits don't count). If so, it runs the same checks as `/pm-lint` (duplicate IDs, file names, relationships, decisions, implementation tickets, ready statuses), without changing anything.
 3. If the checks find problems, the agent isn't allowed to stop: it gets the report and runs `/pm-lint`, which asks you before fixing anything. If problems remain after that, you only get a warning, so the hook can't loop.
 
 Snapshots are kept in `${XDG_STATE_HOME:-~/.local/state}/pm-ai/hooks/` and cleaned up after 7 days.
@@ -243,6 +262,7 @@ To try your changes from other projects, install the skills from this clone (see
 | `skills/<name>/SKILL.md`   | The skill's instructions, as read by the agent                                                                                                                                       |
 | `skills/<name>/scripts/`   | Python scripts the skill runs                                                                                                                                                        |
 | `skills/<name>/templates/` | Files the skill copies into a project (`vision.md`, `ticket.md`, `decision.md`, ...)                                                                                                   |
+| `templates/`               | Files shared by several skills: the implementation ticket template (`implementation.md`)                                                                                            |
 | `scripts/`                 | Code shared by every skill: frontmatter parsing and editing (`pm_tickets.py`), slugs (`pm_common.py`), the blocking graph and `/pm-next` order (`pm_graph.py`), `sync_ready_status.py` |
 | `tests/<name>/`            | Tests for a skill's scripts (`tests/pm_lint/`, ...); `tests/scripts/` tests the shared code                                                                                          |
 | `tests/conftest.py`        | Fixtures shared by all tests: a temporary `product/` directory, `write_ticket`, `write_decision`, ...                                                                                  |
