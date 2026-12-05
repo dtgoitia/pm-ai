@@ -11,7 +11,7 @@ The Proposed implementation of an implementation ticket includes deterministic c
 
 ## Decision
 
-- **Form:** each check is a **command** written in the Proposed implementation. It passes when it exits 0. When the project has a test suite, the command should run tests added to it, so the checks outlive the ephemeral implementation ticket and keep guarding against regressions.
+- **Form:** each check is a **command** written in the Proposed implementation. It passes when it exits 0, and fails when it exits 1, the failing-tests exit code of pytest and most test runners; any other exit code means the tests didn't run (e.g. an import error), so they don't count as failing when "Code" writes them first. When the project has a test suite, the command should run tests added to it, so the checks outlive the ephemeral implementation ticket and keep guarding against regressions.
 - **Mapping:** every acceptance criterion of the product ticket is covered by at least one check, and each check names the criterion it covers, so a failure points at the unmet criterion.
   - Every acceptance criterion of a feature or technical ticket has an ID: the ticket's ID and an incremental integer, joined by a hyphen (e.g. `F-0012-1`).
   - Acceptance criteria IDs are stable: deleting or reordering criteria doesn't change the other IDs. A new criterion takes the highest number in the ticket + 1, so a number is reused only if the highest-numbered criterion was deleted (F-0021).
@@ -38,3 +38,4 @@ The Proposed implementation of an implementation ticket includes deterministic c
 - 2026-11-29: amended the stable-ID rule while refining F-0021: "a number is never reused" became "a new criterion takes the highest number in the ticket + 1", so the highest-numbered criterion's number can be reused after it is deleted.
 - 2026-12-05: amended while refining F-0016: "verify implementation" also runs the checks and makes sure they pass.
 - 2026-12-05: amended with the user: the implement step became the code step (PDR-0011).
+- 2026-12-06: amended: a failing check exits 1; any other non-zero exit code means the tests didn't run, after F-0020's tests failed on an import error and were taken as failing.
