@@ -3,8 +3,8 @@ id: Q-0010
 title: How is structural lint enforced while agents edit tickets?
 type: question
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 decision: ADR-0005
 related_to: []
 blocks: [F-0011]

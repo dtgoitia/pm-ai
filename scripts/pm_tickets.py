@@ -72,7 +72,7 @@ class Ticket:
     status: str | None = None
     type: str | None = None
     decision: str | None = None  # questions only: the decision that answered it
-    created: str | None = None
+    created_at: str | None = None
 
 
 def load_tickets(product_dir: Path) -> list[Ticket]:
@@ -86,7 +86,7 @@ def load_tickets(product_dir: Path) -> list[Ticket]:
         relations = {field: _ids(fm.get(field)) for field in RELATION_FIELDS}
         tickets.append(Ticket(path, _str(fm.get("id")), m.group(1) if m else None, _str(fm.get("title")), relations,
                           _str(fm.get("status")), _str(fm.get("type")), _str(fm.get("decision")),
-                          _str(fm.get("created"))))
+                          _str(fm.get("created_at"))))
     return tickets
 
 

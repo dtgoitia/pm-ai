@@ -3,8 +3,8 @@ id: F-0020
 title: Show which tickets need refinement
 type: feature
 status: done
-created: 2026-11-25T20:27:47+01:00
-completed: 2026-12-05T23:46:25+01:00
+created_at: 2026-11-25T20:27:47+01:00
+completed_at: 2026-12-05T23:46:25+01:00
 related_to: []
 blocks: []
 blocked_by: []
@@ -28,7 +28,7 @@ Tickets need refinement when their status is `idea` or `clarifying`, whatever th
 ## Acceptance criteria
 
 - [ ] F-0020-1: `/pm-status` shows a "Needs refinement" section listing every `idea` and `clarifying` ticket of any type (ID, title, type, status), or "none"
-- [ ] F-0020-2: The bundled status script orders that section like ready tickets are picked for development (most open tickets unblocked, then oldest `created`, then lowest ID), and gives each ticket's count of open tickets it unblocks
+- [ ] F-0020-2: The bundled status script orders that section like ready tickets are picked for development (most open tickets unblocked, then oldest `created_at`, then lowest ID), and gives each ticket's count of open tickets it unblocks
 - [ ] F-0020-3: `/pm-refine` without an ID lists the same tickets in the same order and suggests the first one
 - [ ] F-0020-4: When nothing is ready or in progress, `/pm-status` suggests `/pm-refine` with the first ticket that needs refinement
 - [ ] F-0020-5: `README.md` mentions the "Needs refinement" section of `/pm-status`

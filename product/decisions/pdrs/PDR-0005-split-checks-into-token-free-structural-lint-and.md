@@ -2,7 +2,7 @@
 id: PDR-0005
 title: Split checks into token-free structural lint and token-heavy semantic lint
 question: Q-0005
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context

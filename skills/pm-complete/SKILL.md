@@ -33,7 +33,7 @@ Marks a ticket in `product/tickets/` as `done`, and moves the tickets it was blo
      python3 <skill-base-dir>/scripts/next_decision_id.py <pdr|adr> --title "<title>"
      ```
 
-   - Read `<skill-base-dir>/templates/decision.md` and write it to the path printed by the script, exactly as printed: PDRs live in `product/decisions/pdrs/` and ADRs in `product/decisions/adrs/` (create the directory if missing). Fill in `id`, `title`, `question` (the question's ID), `created` (`date -Iseconds`) and the body from what the user said. Don't invent rationale.
+   - Read `<skill-base-dir>/templates/decision.md` and write it to the path printed by the script, exactly as printed: PDRs live in `product/decisions/pdrs/` and ADRs in `product/decisions/adrs/` (create the directory if missing). Fill in `id`, `title`, `question` (the question's ID), `created_at` (`date -Iseconds`) and the body from what the user said. Don't invent rationale.
 
 4. **Complete it.**
 
@@ -41,7 +41,7 @@ Marks a ticket in `product/tickets/` as `done`, and moves the tickets it was blo
    python3 <skill-base-dir>/scripts/complete_ticket.py complete <ID> [--decision <PDR-nnnn|ADR-nnnn>]
    ```
 
-   `--decision` is required for questions, and only allowed for them. The script sets `status: done` and `completed: <timestamp>` (plus `decision:` for questions), then updates the ticket's direct dependents. Don't edit these fields by hand.
+   `--decision` is required for questions, and only allowed for them. The script sets `status: done` and `completed_at: <timestamp>` (plus `decision:` for questions), then updates the ticket's direct dependents. Don't edit these fields by hand.
 
 5. **Report** what happened, from the script's output:
    - `now ready:` dependents moved to `ready`

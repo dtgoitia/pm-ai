@@ -118,10 +118,10 @@ def test_unknown_blockers_are_reported_as_open(write_ticket, run):
 
 
 def test_ready_tickets_are_ordered_like_dev_implement(write_ticket, run):
-    ticket(write_ticket, "F-0001", created="2026-03-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0001", created_at="2026-03-01T00:00:00+00:00")
     ticket(write_ticket, "F-0002")
-    ticket(write_ticket, "F-0003", created="2026-01-01T00:00:00+00:00")
-    ticket(write_ticket, "F-0004", blocks=["F-0005"], created="2026-05-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0003", created_at="2026-01-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0004", blocks=["F-0005"], created_at="2026-05-01T00:00:00+00:00")
     ticket(write_ticket, "F-0005", status="idea")
 
     assert ids(report(run)["ready"]) == ["F-0004", "F-0003", "F-0001", "F-0002"]
@@ -181,9 +181,9 @@ def test_f0020_1_needs_refinement_lists_every_idea_and_clarifying_ticket(write_t
 
 
 def test_f0020_2_needs_refinement_is_in_pick_order_with_what_each_unblocks(write_ticket, run):
-    ticket(write_ticket, "F-0001", status="idea", created="2026-01-01T00:00:00+00:00")
-    ticket(write_ticket, "F-0002", status="clarifying", created="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
-    ticket(write_ticket, "F-0003", status="ready_but_blocked", created="2026-01-03T00:00:00+00:00")
+    ticket(write_ticket, "F-0001", status="idea", created_at="2026-01-01T00:00:00+00:00")
+    ticket(write_ticket, "F-0002", status="clarifying", created_at="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
+    ticket(write_ticket, "F-0003", status="ready_but_blocked", created_at="2026-01-03T00:00:00+00:00")
 
     entries = report(run)["needs_refinement"]
 

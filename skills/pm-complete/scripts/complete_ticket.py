@@ -2,7 +2,7 @@
 """Check a ticket before completing it, and mark it as done.
 
   check <ID>     print the ticket and its open blockers as JSON
-  complete <ID>  set `status: done` and `completed: <now>` (and `decision:`
+  complete <ID>  set `status: done` and `completed_at: <now>` (and `decision:`
                  for questions), then re-derive `ready` / `ready_but_blocked`
                  for the ticket's direct dependents and report on each of them
 
@@ -105,11 +105,11 @@ def complete(graph: Graph, product_dir: Path, ticket_id: str, decision: str | No
     elif ticket.type == "question":
         raise Refused(f"{ticket_id} is a question: pass --decision <PDR-nnnn|ADR-nnnn>")
 
-    has_created = "created" in parse_frontmatter(ticket.path.read_text(encoding="utf-8"))
+    has_created = "created_at" in parse_frontmatter(ticket.path.read_text(encoding="utf-8"))
     set_field(ticket.path, "status", "done")
-    set_field(ticket.path, "completed", now, after="created" if has_created else "status")
+    set_field(ticket.path, "completed_at", now, after="created_at" if has_created else "status")
     if decision is not None:
-        set_field(ticket.path, "decision", decision, after="completed")
+        set_field(ticket.path, "decision", decision, after="completed_at")
     ticket.status = "done"
     print(f"completed: {ticket_id} ({ticket.path})")
 

@@ -216,9 +216,10 @@ Each implementation attempt runs in its own git worktree, on its own development
 - `blocked_by`: IDs of other tickets
 - `supersedes`: IDs of other tickets
 - `superseded_by`: IDs of other tickets
-- `completed`: when the ticket was marked as done (set by `/pm-complete`)
+- `created_at`: when the ticket was captured (set by `/pm-capture`)
+- `completed_at`: when the ticket was marked as done (set by `/pm-complete`)
 - `decision`: questions only, the ID of the decision that answered it (set by `/pm-complete`)
-- `deprecated`: when the ticket was deprecated (set by `/pm-deprecate`)
+- `deprecated_at`: when the ticket was deprecated (set by `/pm-deprecate`)
 
 ## Decision
 

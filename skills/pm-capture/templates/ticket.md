@@ -3,7 +3,7 @@ id: <ID>
 title: <TITLE>
 type: <TYPE>
 status: idea
-created: <CREATED>
+created_at: <CREATED>
 related_to: []
 blocks: []
 blocked_by: []

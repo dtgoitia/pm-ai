@@ -3,8 +3,8 @@ id: Q-0017
 title: How does the implementation workflow fit with pm-next and pm-complete?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-12-03T21:19:22+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-12-03T21:19:22+01:00
 decision: PDR-0011
 related_to: []
 blocks: [F-0019]

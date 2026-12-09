@@ -2,7 +2,7 @@
 id: PDR-0012
 title: Each implementation runs in its own worktree, leaving a commit trail
 question: Q-0018
-created: 2026-12-05T19:12:02+01:00
+created_at: 2026-12-05T19:12:02+01:00
 ---
 
 ## Context

@@ -3,8 +3,8 @@ id: Q-0016
 title: Does the implementation loop run by itself or one step at a time?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-12-03T19:44:38+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-12-03T19:44:38+01:00
 decision: PDR-0010
 related_to: []
 blocks: [F-0018]

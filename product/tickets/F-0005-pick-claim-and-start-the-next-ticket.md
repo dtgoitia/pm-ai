@@ -3,8 +3,8 @@ id: F-0005
 title: Pick, claim and start the next ticket
 type: feature
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 related_to: [F-0004, F-0018, F-0019]
 blocks: []
 blocked_by: [Q-0004, Q-0007]

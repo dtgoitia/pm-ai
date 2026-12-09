@@ -2,7 +2,7 @@
 id: PDR-0007
 title: Verification outcome lives in the notes, not the status
 question: Q-0013
-created: 2026-11-29T17:41:37+01:00
+created_at: 2026-11-29T17:41:37+01:00
 ---
 
 ## Context

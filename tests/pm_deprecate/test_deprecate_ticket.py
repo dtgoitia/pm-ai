@@ -2,7 +2,7 @@
 
   check <ID>                     the ticket, its replacements and its open dependents, as JSON
   deprecate <ID> [--superseded-by X]
-                                 `status: deprecated` + `deprecated: <now>`; links X with
+                                 `status: deprecated` + `deprecated_at: <now>`; links X with
                                  supersedes / superseded_by on both sides; re-derives the
                                  dependents' ready / ready_but_blocked and lists them
   relink <DEP> <ID> <X>          move DEP's blocker from ID to X, on both sides
@@ -71,7 +71,7 @@ def test_check_unknown_id(write_ticket, run):
 def test_deprecate_sets_status_and_timestamp_only(write_ticket, run):
     text = (
         "---\nid: F-0001\ntitle: a\ntype: feature\nstatus: done   # comment\n"
-        "created: 2026-01-01T00:00:00+00:00\ncompleted: 2026-02-01T00:00:00+00:00\nsuperseded_by: []\n---\n"
+        "created_at: 2026-01-01T00:00:00+00:00\ncompleted_at: 2026-02-01T00:00:00+00:00\nsuperseded_by: []\n---\n"
         "\n## Notes / history\n\nstatus: done\n"
     )
     a = write_ticket("F-0001-a.md", text=text)
@@ -81,16 +81,16 @@ def test_deprecate_sets_status_and_timestamp_only(write_ticket, run):
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [f"deprecated: F-0001 ({a})"]
     assert a.read_text() == text.replace("status: done   #", "status: deprecated   #", 1).replace(
-        "completed: 2026-02-01T00:00:00+00:00\n", f"completed: 2026-02-01T00:00:00+00:00\ndeprecated: {NOW}\n")
+        "completed_at: 2026-02-01T00:00:00+00:00\n", f"completed_at: 2026-02-01T00:00:00+00:00\ndeprecated_at: {NOW}\n")
 
 
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
-        ("---\nid: F-0001\nstatus: idea\ncreated: C\ntitle: a\n---\n",
-         f"---\nid: F-0001\nstatus: deprecated\ncreated: C\ndeprecated: {NOW}\ntitle: a\n---\n"),
+        ("---\nid: F-0001\nstatus: idea\ncreated_at: C\ntitle: a\n---\n",
+         f"---\nid: F-0001\nstatus: deprecated\ncreated_at: C\ndeprecated_at: {NOW}\ntitle: a\n---\n"),
         ("---\nid: F-0001\nstatus: idea\ntitle: a\n---\n",
-         f"---\nid: F-0001\nstatus: deprecated\ndeprecated: {NOW}\ntitle: a\n---\n"),
+         f"---\nid: F-0001\nstatus: deprecated\ndeprecated_at: {NOW}\ntitle: a\n---\n"),
     ],
 )
 def test_deprecated_timestamp_goes_after_created_or_status(write_ticket, run, text, expected):

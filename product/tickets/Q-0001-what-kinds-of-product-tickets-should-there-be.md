@@ -3,8 +3,8 @@ id: Q-0001
 title: What kinds of product tickets should there be?
 type: question
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 decision: PDR-0001
 related_to: []
 blocks: [F-0002, F-0006]

@@ -2,7 +2,7 @@
 id: PDR-0002
 title: Ticket lifecycle with derived ready statuses
 question: Q-0002
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context
@@ -16,7 +16,7 @@ Statuses: `idea` → `clarifying` → `ready` / `ready_but_blocked` → `in_prog
 - A ticket is `ready` when its problem and proposed behaviour are written, it has acceptance criteria and no open questions, and the user approved it.
 - `ready` and `ready_but_blocked` are derived: a ticket is `ready_but_blocked` while any blocker is neither `done` nor `deprecated`. Skills never choose between them by hand.
 - `in_progress` doubles as a claim, so concurrent agents never pick the same ticket.
-- `done` and `deprecated` record a timestamp (`completed`, `deprecated`).
+- `done` and `deprecated` record a timestamp (`completed_at`, `deprecated_at`).
 - An `in_progress` ticket goes back to `clarifying` when designing its implementation finds it unclear: what's unclear is written into its open questions, and its implementation ticket is deleted (F-0013). This is the only backward transition.
 
 ## Consequences

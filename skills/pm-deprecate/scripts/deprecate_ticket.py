@@ -4,7 +4,7 @@
   check <ID>               print the ticket, its replacements and its open
                            dependents as JSON
   deprecate <ID> [--superseded-by X]
-                           set `status: deprecated` and `deprecated: <now>`;
+                           set `status: deprecated` and `deprecated_at: <now>`;
                            with X, write `superseded_by: [X]` on the ticket and
                            `supersedes: [ID]` on X; then re-derive `ready` /
                            `ready_but_blocked` for the ticket's open dependents
@@ -178,9 +178,9 @@ def deprecate(product: Product, ticket_id: str, replacement_id: str | None, now:
         refuse_cycle(product.edges("supersedes", "superseded_by"), replacement_id, ticket_id, "supersedes")
 
     fields = parse_frontmatter(ticket.path.read_text(encoding="utf-8"))
-    after = next((key for key in ("completed", "created") if key in fields), "status")
+    after = next((key for key in ("completed_at", "created_at") if key in fields), "status")
     set_field(ticket.path, "status", "deprecated")
-    set_field(ticket.path, "deprecated", now, after=after)
+    set_field(ticket.path, "deprecated_at", now, after=after)
     print(f"deprecated: {ticket_id} ({ticket.path})")
     if replacement is not None:
         edit_list(ticket, "superseded_by", add=replacement_id)

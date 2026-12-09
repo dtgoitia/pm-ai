@@ -3,8 +3,8 @@ id: F-0011
 title: Lint product files automatically after each agent turn
 type: feature
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 related_to: []
 blocks: []
 blocked_by: [F-0008, Q-0010]

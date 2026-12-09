@@ -2,7 +2,7 @@
 id: ADR-0006
 title: Store implementation tickets under product/implementations keyed by product ticket ID
 question: Q-0012
-created: 2026-11-25T20:29:57+01:00
+created_at: 2026-11-25T20:29:57+01:00
 ---
 
 ## Context

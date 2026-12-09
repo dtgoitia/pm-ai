@@ -3,8 +3,8 @@ id: F-0004
 title: Show what is ready, in progress and blocked
 type: feature
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 related_to: [F-0005]
 blocks: []
 blocked_by: [Q-0004]

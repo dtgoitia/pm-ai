@@ -2,7 +2,7 @@
 id: PDR-0011
 title: dev-implement is the orchestrating skill
 question: Q-0017
-created: 2026-12-03T21:19:12+01:00
+created_at: 2026-12-03T21:19:12+01:00
 ---
 
 ## Context

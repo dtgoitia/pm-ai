@@ -3,8 +3,8 @@ id: Q-0002
 title: What lifecycle does a ticket go through?
 type: question
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 decision: PDR-0002
 related_to: []
 blocks: [F-0003, F-0006, F-0007]

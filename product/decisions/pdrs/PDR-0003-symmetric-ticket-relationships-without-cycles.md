@@ -2,7 +2,7 @@
 id: PDR-0003
 title: Symmetric ticket relationships without cycles
 question: Q-0003
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context

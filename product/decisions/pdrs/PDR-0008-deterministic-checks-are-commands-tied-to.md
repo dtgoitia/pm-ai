@@ -2,7 +2,7 @@
 id: PDR-0008
 title: Deterministic checks are commands tied to acceptance criteria
 question: Q-0015
-created: 2026-11-29T20:09:35+01:00
+created_at: 2026-11-29T20:09:35+01:00
 ---
 
 ## Context

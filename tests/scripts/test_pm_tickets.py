@@ -23,7 +23,7 @@ def test_parse_scalar(line, value):
 
 # --- set_field -----------------------------------------------------------------
 
-FM = "---\nid: F-0001\ncreated: 2026-01-01T00:00:00+00:00\nstatus: ready\n---\n\nstatus: body text\n"
+FM = "---\nid: F-0001\ncreated_at: 2026-01-01T00:00:00+00:00\nstatus: ready\n---\n\nstatus: body text\n"
 
 
 def test_set_field_replaces_existing_value(tmp_path):
@@ -54,11 +54,11 @@ def test_set_field_inserts_after_given_key(tmp_path):
     path = tmp_path / "ticket.md"
     path.write_text(FM)
 
-    set_field(path, "completed", "2026-02-02T00:00:00+00:00", after="created")
+    set_field(path, "completed_at", "2026-02-02T00:00:00+00:00", after="created_at")
 
     assert path.read_text() == FM.replace(
-        "created: 2026-01-01T00:00:00+00:00\n",
-        "created: 2026-01-01T00:00:00+00:00\ncompleted: 2026-02-02T00:00:00+00:00\n",
+        "created_at: 2026-01-01T00:00:00+00:00\n",
+        "created_at: 2026-01-01T00:00:00+00:00\ncompleted_at: 2026-02-02T00:00:00+00:00\n",
     )
 
 

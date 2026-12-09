@@ -3,8 +3,8 @@ id: Q-0012
 title: Where do implementation tickets live and how are they identified?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-11-25T20:30:02+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-11-25T20:30:02+01:00
 decision: ADR-0006
 related_to: []
 blocks: [F-0012]

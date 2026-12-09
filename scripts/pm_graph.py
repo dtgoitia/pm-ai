@@ -18,7 +18,7 @@ REFINABLE = ("idea", "clarifying")
 
 def created_key(ticket: Ticket) -> tuple[int, float]:
     try:
-        return 0, datetime.fromisoformat(ticket.created or "").timestamp()
+        return 0, datetime.fromisoformat(ticket.created_at or "").timestamp()
     except ValueError:
         return 1, 0.0  # missing or unparsable: after every dated ticket
 
@@ -59,7 +59,7 @@ class Graph:
                 "status": ticket and ticket.status}
 
     def rank_key(self, ticket: Ticket) -> tuple:
-        """Most open work unblocked first, then the oldest `created`, then the lowest ID."""
+        """Most open work unblocked first, then the oldest `created_at`, then the lowest ID."""
         return -len(self.unblocks(ticket.id)), created_key(ticket), ticket.id
 
     def needs_refinement(self) -> list[Ticket]:

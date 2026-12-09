@@ -1,6 +1,6 @@
 """complete_ticket.py: `check` a ticket before completing it, and `complete` it.
 
-`complete` sets `status: done`, records `completed:` (and `decision:` for
+`complete` sets `status: done`, records `completed_at:` (and `decision:` for
 questions), then re-derives `ready` / `ready_but_blocked` for the ticket's
 dependents only, reporting what happened to each of them.
 """
@@ -77,7 +77,7 @@ def test_complete_sets_done_and_completed_after_created(write_ticket, run):
         "title: a\n"
         "type: feature\n"
         "status: in_progress   # comment\n"
-        "created: 2026-01-01T00:00:00+00:00\n"
+        "created_at: 2026-01-01T00:00:00+00:00\n"
         "blocks: []\n"
         "---\n"
         "\n"
@@ -91,7 +91,7 @@ def test_complete_sets_done_and_completed_after_created(write_ticket, run):
     assert result.stdout.splitlines()[0] == f"completed: F-0001 ({a})"
     assert a.read_text() == (
         text.replace("status: in_progress", "status: done")
-        .replace("created: 2026-01-01T00:00:00+00:00\n", f"created: 2026-01-01T00:00:00+00:00\ncompleted: {NOW}\n")
+        .replace("created_at: 2026-01-01T00:00:00+00:00\n", f"created_at: 2026-01-01T00:00:00+00:00\ncompleted_at: {NOW}\n")
     )
 
 
@@ -100,7 +100,7 @@ def test_complete_without_created_puts_completed_after_status(write_ticket, run)
 
     complete(run, "F-0001")
 
-    assert a.read_text() == f"---\nid: F-0001\nstatus: done\ncompleted: {NOW}\ntitle: a\n---\n"
+    assert a.read_text() == f"---\nid: F-0001\nstatus: done\ncompleted_at: {NOW}\ntitle: a\n---\n"
 
 
 def test_complete_defaults_to_the_current_time(write_ticket, run):
@@ -109,8 +109,8 @@ def test_complete_defaults_to_the_current_time(write_ticket, run):
     result = run(SCRIPT, "complete", "F-0001")
 
     assert result.returncode == 0, result.stderr
-    completed = next(line for line in a.read_text().splitlines() if line.startswith("completed:"))
-    assert re.fullmatch(r"completed: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d", completed)
+    completed = next(line for line in a.read_text().splitlines() if line.startswith("completed_at:"))
+    assert re.fullmatch(r"completed_at: \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d", completed)
 
 
 @pytest.mark.parametrize("status", ["idea", "clarifying", "ready", "ready_but_blocked", "in_progress"])
@@ -280,7 +280,7 @@ def test_question_requires_a_decision(write_ticket, run):
 def test_question_is_completed_with_its_decision(write_ticket, write_decision, run, decision):
     q = write_ticket("Q-0001-a.md", text=(
         "---\nid: Q-0001\ntitle: a\ntype: question\nstatus: in_progress\n"
-        "created: 2026-01-01T00:00:00+00:00\n---\n"
+        "created_at: 2026-01-01T00:00:00+00:00\n---\n"
     ))
     write_decision(f"{decision}-x.md", id=decision, title="x", question="Q-0001")
 
@@ -289,7 +289,7 @@ def test_question_is_completed_with_its_decision(write_ticket, write_decision, r
     assert result.returncode == 0, result.stderr
     assert q.read_text() == (
         "---\nid: Q-0001\ntitle: a\ntype: question\nstatus: done\n"
-        f"created: 2026-01-01T00:00:00+00:00\ncompleted: {NOW}\ndecision: {decision}\n---\n"
+        f"created_at: 2026-01-01T00:00:00+00:00\ncompleted_at: {NOW}\ndecision: {decision}\n---\n"
     )
 
 

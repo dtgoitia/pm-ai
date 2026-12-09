@@ -2,7 +2,7 @@
 id: PDR-0006
 title: Bridge product tickets to code with ephemeral implementation tickets
 question: Q-0011
-created: 2026-11-25T19:45:48+01:00
+created_at: 2026-11-25T19:45:48+01:00
 ---
 
 ## Context

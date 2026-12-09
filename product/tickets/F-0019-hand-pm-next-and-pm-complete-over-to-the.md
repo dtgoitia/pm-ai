@@ -3,8 +3,8 @@ id: F-0019
 title: Hand pm-next and pm-complete over to the implementation workflow
 type: feature
 status: deprecated
-created: 2026-11-25T19:45:48+01:00
-deprecated: 2026-12-05T20:11:21+01:00
+created_at: 2026-11-25T19:45:48+01:00
+deprecated_at: 2026-12-05T20:11:21+01:00
 related_to: [F-0005, F-0006, F-0022]
 blocks: []
 blocked_by: [Q-0017]

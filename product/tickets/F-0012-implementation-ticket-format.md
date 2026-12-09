@@ -3,8 +3,8 @@ id: F-0012
 title: Implementation ticket format
 type: feature
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-12-05T20:52:53+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-12-05T20:52:53+01:00
 related_to: [F-0018, Q-0011]
 blocks: [F-0013, F-0014, F-0016, F-0017]
 blocked_by: [Q-0012, Q-0013]

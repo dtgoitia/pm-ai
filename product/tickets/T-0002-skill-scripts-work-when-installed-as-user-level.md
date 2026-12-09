@@ -3,8 +3,8 @@ id: T-0002
 title: Skill scripts work when installed as user-level skills
 type: technical
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-21T18:04:02+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-21T18:04:02+01:00
 related_to: [F-0010]
 blocks: []
 blocked_by: [Q-0009]

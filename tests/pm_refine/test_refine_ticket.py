@@ -256,9 +256,9 @@ def test_missing_tickets_directory(run, product):
 
 def test_f0020_3_list_shows_the_tickets_that_need_refinement_in_the_status_order(write_ticket, run, make_run):
     write_ticket("F-0001-a.md", id="F-0001", title="a", type="feature", status="idea",
-                 created="2026-01-01T00:00:00+00:00")
+                 created_at="2026-01-01T00:00:00+00:00")
     write_ticket("F-0002-b.md", id="F-0002", title="b", type="feature", status="clarifying",
-                 created="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
+                 created_at="2026-01-02T00:00:00+00:00", blocks=["F-0003"])
     write_ticket("F-0003-c.md", id="F-0003", title="c", type="feature", status="ready_but_blocked",
                  blocked_by=["F-0002"])
     write_ticket("F-0004-d.md", id="F-0004", title="d", type="feature", status="ready")

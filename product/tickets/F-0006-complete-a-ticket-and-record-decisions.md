@@ -3,8 +3,8 @@ id: F-0006
 title: Complete a ticket and record decisions
 type: feature
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 related_to: [F-0018, F-0019]
 blocks: []
 blocked_by: [Q-0001, Q-0002]
@@ -25,7 +25,7 @@ Finished work must be closed and the tickets waiting on it unblocked; answered q
 - [x] F-0006-1: `done` and `deprecated` tickets are refused
 - [x] F-0006-2: Every acceptance criterion is confirmed by the user
 - [x] F-0006-3: Questions require a decision whose `question` field names them
-- [x] F-0006-4: Sets `completed` (and `decision` for questions) by script
+- [x] F-0006-4: Sets `completed_at` (and `decision` for questions) by script
 - [x] F-0006-5: Reports dependents now ready, still blocked, or unblocked but not yet ready
 - [x] F-0006-6: The skill is referenced in `README.md`
 

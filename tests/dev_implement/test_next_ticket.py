@@ -3,7 +3,7 @@
 Candidates are features and technical tickets whose status is `ready` (or a
 stale `ready_but_blocked`) and whose blockers are all done or deprecated.
 The one that unblocks the most open work (transitively) wins; ties go to the
-oldest `created`, then the lowest ID. The pick is claimed by setting
+oldest `created_at`, then the lowest ID. The pick is claimed by setting
 `status: in_progress`.
 """
 
@@ -44,7 +44,7 @@ def feature(write_ticket, ticket_id, status="ready", **fields):
 def test_picks_and_claims_the_only_candidate(write_ticket, run):
     text = (
         "---\nid: F-0001\ntitle: Export CSV\ntype: feature\nstatus: ready   # comment\n"
-        "created: 2026-01-01T00:00:00+00:00\n---\n\n## Problem\n\nstatus: ready\n"
+        "created_at: 2026-01-01T00:00:00+00:00\n---\n\n## Problem\n\nstatus: ready\n"
     )
     a = write_ticket("F-0001-export-csv.md", text=text)
 
@@ -218,23 +218,23 @@ def test_dependency_cycles_do_not_loop_forever(write_ticket, run):
 
 
 def test_ties_go_to_the_oldest_created(write_ticket, run):
-    feature(write_ticket, "F-0001", created="2026-03-01T00:00:00+00:00")
-    feature(write_ticket, "F-0002", created="2026-02-01T00:00:00+00:00")
+    feature(write_ticket, "F-0001", created_at="2026-03-01T00:00:00+00:00")
+    feature(write_ticket, "F-0002", created_at="2026-02-01T00:00:00+00:00")
 
     assert picked_id(run) == "F-0002"
 
 
 def test_created_timestamps_compare_across_time_zones(write_ticket, run):
     # 10:00+02:00 is 08:00 UTC, earlier than 09:00+00:00.
-    feature(write_ticket, "F-0001", created="2026-03-01T09:00:00+00:00")
-    feature(write_ticket, "F-0002", created="2026-03-01T10:00:00+02:00")
+    feature(write_ticket, "F-0001", created_at="2026-03-01T09:00:00+00:00")
+    feature(write_ticket, "F-0002", created_at="2026-03-01T10:00:00+02:00")
 
     assert picked_id(run) == "F-0002"
 
 
 def test_tickets_without_created_come_after_dated_ones(write_ticket, run):
     feature(write_ticket, "F-0001")
-    feature(write_ticket, "F-0002", created="2026-03-01T00:00:00+00:00")
+    feature(write_ticket, "F-0002", created_at="2026-03-01T00:00:00+00:00")
 
     assert picked_id(run) == "F-0002"
 

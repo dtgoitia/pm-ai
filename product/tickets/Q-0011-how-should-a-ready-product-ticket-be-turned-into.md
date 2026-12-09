@@ -3,8 +3,8 @@ id: Q-0011
 title: How should a ready product ticket be turned into code?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-11-25T19:45:48+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-11-25T19:45:48+01:00
 decision: PDR-0006
 related_to: [F-0012]
 blocks: []

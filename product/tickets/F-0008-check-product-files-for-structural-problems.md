@@ -3,8 +3,8 @@ id: F-0008
 title: Check product files for structural problems
 type: feature
 status: done
-created: 2026-11-15T19:25:01+01:00
-completed: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
+completed_at: 2026-11-15T19:25:01+01:00
 related_to: [F-0009]
 blocks: [F-0011]
 blocked_by: [Q-0003, Q-0005]

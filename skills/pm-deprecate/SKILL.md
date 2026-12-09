@@ -5,7 +5,7 @@ description: Deprecate a product ticket (retire a shipped feature or drop an unb
 
 # pm-deprecate
 
-Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and keeps the relationships around it consistent. Run the bundled script (path relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`. Never edit `status`, `deprecated`, `supersedes`, `superseded_by`, `blocks` or `blocked_by` by hand: the script writes both sides of every relationship and refuses cycles.
+Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and keeps the relationships around it consistent. Run the bundled script (path relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`. Never edit `status`, `deprecated_at`, `supersedes`, `superseded_by`, `blocks` or `blocked_by` by hand: the script writes both sides of every relationship and refuses cycles.
 
 ## Steps
 
@@ -32,7 +32,7 @@ Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and
    python3 <skill-base-dir>/scripts/deprecate_ticket.py deprecate <ID> [--superseded-by <REPLACEMENT-ID>]
    ```
 
-   It sets `status: deprecated` and `deprecated: <timestamp>`, and with `--superseded-by` writes `superseded_by` on the ticket and `supersedes` on the replacement. It refuses a replacement that is the ticket itself, unknown, already deprecated, or would create a supersession cycle; nothing is changed then.
+   It sets `status: deprecated` and `deprecated_at: <timestamp>`, and with `--superseded-by` writes `superseded_by` on the ticket and `supersedes` on the replacement. It refuses a replacement that is the ticket itself, unknown, already deprecated, or would create a supersession cycle; nothing is changed then.
 
    Then append a `## Deprecation` section at the end of the ticket's body, written from what the user said:
 

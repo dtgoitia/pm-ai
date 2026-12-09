@@ -41,7 +41,7 @@ Guides the user to turn a raw idea into a new product ticket file in `product/ti
    - `title`: the agreed title
    - `type`: the confirmed type
    - `status`: `idea`
-   - `created`: the current timestamp in ISO 8601 with UTC offset (e.g. `date -Iseconds`)
+   - `created_at`: the current timestamp in ISO 8601 with UTC offset (e.g. `date -Iseconds`)
    - body sections: whatever the user already said about the idea; leave the rest for `/pm-refine`. Don't invent requirements.
 
    If you wrote acceptance criteria, number them:

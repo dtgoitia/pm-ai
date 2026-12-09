@@ -2,7 +2,7 @@
 id: ADR-0003
 title: Bundled scripts use only the Python standard library
 question: Q-0008
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context

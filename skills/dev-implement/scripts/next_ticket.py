@@ -7,7 +7,7 @@ stale `ready_but_blocked`) and whose blockers, declared on either side
 picked: people answer them (see /pm-complete).
 
 The candidate that unblocks the most open tickets, directly or transitively,
-wins. Ties go to the oldest `created`, then the lowest ID. A lock on the
+wins. Ties go to the oldest `created_at`, then the lowest ID. A lock on the
 tickets directory keeps concurrent runs from claiming the same ticket.
 
 Prints JSON:

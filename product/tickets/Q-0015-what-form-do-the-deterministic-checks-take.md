@@ -3,8 +3,8 @@ id: Q-0015
 title: What form do the deterministic checks take?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-11-29T20:25:32+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-11-29T20:25:32+01:00
 decision: PDR-0008
 related_to: [F-0021]
 blocks: [F-0016, F-0017]

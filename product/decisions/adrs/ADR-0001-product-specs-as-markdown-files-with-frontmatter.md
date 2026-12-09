@@ -2,7 +2,7 @@
 id: ADR-0001
 title: Product specs as Markdown files with frontmatter in the project repository
 question: Q-0006
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context

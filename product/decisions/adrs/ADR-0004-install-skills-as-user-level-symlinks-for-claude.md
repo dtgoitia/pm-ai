@@ -2,7 +2,7 @@
 id: ADR-0004
 title: Install skills as user-level symlinks for Claude Code and Codex
 question: Q-0009
-created: 2026-11-15T19:25:01+01:00
+created_at: 2026-11-15T19:25:01+01:00
 ---
 
 ## Context

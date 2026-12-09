@@ -7,7 +7,7 @@ statuses are /pm-lint's concern.
 
 Prints JSON:
   ready        `ready` tickets, in the order /dev-implement picks them (most open work
-               unblocked first, then oldest `created`, then lowest ID), with
+               unblocked first, then oldest `created_at`, then lowest ID), with
                `unblocks`: the open tickets they unblock, directly or transitively
   in_progress  `in_progress` tickets, by ID
   blocked      `ready_but_blocked` tickets, by ID, with `open_blockers`

@@ -3,8 +3,8 @@ id: Q-0014
 title: What happens to tasks and notes when the loop goes back?
 type: question
 status: done
-created: 2026-11-25T19:45:48+01:00
-completed: 2026-11-29T20:32:02+01:00
+created_at: 2026-11-25T19:45:48+01:00
+completed_at: 2026-11-29T20:32:02+01:00
 decision: PDR-0009
 related_to: []
 blocks: [F-0014]
