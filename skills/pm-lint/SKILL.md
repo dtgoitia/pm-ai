@@ -84,7 +84,7 @@ Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in 
    ```
 
    Every acceptance criterion of a feature or technical ticket is written `- [ ] <ticket ID>-<n>: <criterion>`. Lists on stderr (exit code 1 if any):
-   - **missing ID** — a criterion without an ID
+   - **missing ID** — a criterion without an ID, in a ticket that is `ready` or beyond (`idea` and `clarifying` tickets aren't flagged: they're still being refined)
    - **duplicate ID** — the same ID used more than once in a ticket
    - **wrong prefix** — an ID whose prefix isn't the ticket's own ID (e.g. copied from another ticket)
 

@@ -98,7 +98,7 @@ The `## Acceptance criteria` section of a ticket is a checklist. In feature and 
 - [x] F-0012-2: A template for the implementation ticket exists
 ```
 
-IDs are stable, so the checks of an implementation ticket can point at them: deleting or reordering criteria doesn't change the others' IDs, and a new criterion takes the highest number in the ticket + 1. `/pm-refine` and `/pm-capture` number new criteria with `scripts/number_criteria.py`, and `/pm-lint` flags criteria without an ID, IDs used twice in a ticket, and IDs with another ticket's prefix. Question tickets' criteria aren't numbered.
+IDs are stable, so the checks of an implementation ticket can point at them: deleting or reordering criteria doesn't change the others' IDs, and a new criterion takes the highest number in the ticket + 1. `/pm-refine` and `/pm-capture` number new criteria with `scripts/number_criteria.py`, and `/pm-lint` flags criteria without an ID in tickets that are `ready` or beyond (not `idea` or `clarifying`), IDs used twice in a ticket, and IDs with another ticket's prefix. Question tickets' criteria aren't numbered.
 
 ### Lifecycle
 

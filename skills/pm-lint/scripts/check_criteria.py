@@ -3,7 +3,8 @@
 
 Each criterion is written `- [ ] <ticket ID>-<n>: <criterion>` (PDR-0008).
 Reports on stderr (exit code 1 if anything is found):
-  - missing ID: a criterion without an ID
+  - missing ID: a criterion without an ID, in a ticket past refinement
+    (`idea` and `clarifying` tickets may still have unnumbered criteria)
   - duplicate ID: the same ID used more than once in a ticket
   - wrong prefix: an ID whose prefix isn't the ticket's own ID
 Question tickets aren't checked. Problems are sorted by ticket ID.
@@ -18,6 +19,7 @@ from _tickets import load_tickets
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_criteria import NUMBERED_TYPES, find_criteria  # noqa: E402
+from pm_graph import REFINABLE  # noqa: E402
 
 
 def main() -> int:
@@ -41,6 +43,8 @@ def main() -> int:
         criteria = find_criteria(lines)
         for criterion in criteria:
             if criterion.id is None:
+                if ticket.status in REFINABLE:
+                    continue
                 problems.append((ticket.id, (f"missing ID: {ticket.id} has a criterion without an ID: "
                                             f"\"{criterion.text}\" ({ticket.path})")))
             elif criterion.prefix != ticket.id:
