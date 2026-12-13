@@ -25,3 +25,4 @@ A solo developer captures every product idea as a ticket. Some describe what use
 ## Notes / history
 
 - 2026-11-25: backfilled from the implementation at commit 9f29fd1 (the skills predate the product directory).
+- 2026-12-13: PDR-0013 adds a fourth ticket type, `bug` (`B-nnnn`), answering Q-0019.
