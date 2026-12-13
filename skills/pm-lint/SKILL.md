@@ -7,6 +7,14 @@ description: Check product ticket and decision files for corruption — duplicat
 
 Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in `product/decisions/pdrs/`, ADRs in `product/decisions/adrs/`) and in the implementation tickets (`product/implementations/`). Bug tickets (`B-nnnn`, statuses `reported`, `debugging`, `understood`) are checked like any other ticket; they have no Problem section and no acceptance criteria, and neither is reported. Run the bundled scripts (paths relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`.
 
+Checks only read the files, so they run from the project root. **Fixes go in a PM run** (F-0025): before you apply the first fix that writes a file, open one:
+
+```bash
+python3 <skill-base-dir>/scripts/pm_run.py open lint
+```
+
+It prints JSON with the `worktree` the fixes are written in: `cd` there, and run every later check and fix from it, never in the project root. `"nested": true` means you're already in an isolated worktree (an implementation worktree, or another skill's run): keep working there, and don't close the run at the end. A lint that fixes nothing opens no run.
+
 ## Steps
 
 1. **Duplicate IDs.**
@@ -98,4 +106,12 @@ Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in 
 
    It runs the repository's shared `scripts/sync_ready_status.py`. A ticket is `ready_but_blocked` while at least one of its blockers (from its `blocked_by` or another ticket's `blocks`) is neither `done` nor `deprecated`, and `ready` otherwise; no other status is touched. The fix is deterministic, so show the user the planned changes and apply them by running the script without `--dry-run`.
 
-8. **Summarize** what was found and what was fixed.
+8. **Close the run**, if you opened one and `open` didn't print `"nested": true`:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py close
+   ```
+
+   It commits the fixes as one commit on the main branch and removes the worktree and its branch. Then `cd` back to the project root. If it refuses (a merge conflict, or uncommitted changes in the main working tree), tell the user why: the worktree is kept, and `/pm-status` lists it.
+
+9. **Summarize** what was found and what was fixed.

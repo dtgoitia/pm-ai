@@ -12,22 +12,27 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - a "To debug" section lists the `reported` bugs in the same order, so the first one is the next to investigate with `/dev-debug`; `debugging` bugs are listed under "In progress"
   - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
   - a "Needs refinement" section lists the `idea` and `clarifying` tickets in the same order, so the first one is the one whose refinement gets the most work ready; when nothing is ready or in progress, it suggests refining that one
+  - a "PM runs" section lists the worktrees PM skill runs left open (running in another session, or interrupted), with their ticket, skill and path
 - [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
   - captures a bug as a `B-nnnn` ticket at `reported`, from its own template (`templates/bug.md`); every other type starts at `idea`
+  - writes in its own worktree and branch (`scripts/pm_run.py`), never in the main working tree, and squashes its changes into one commit on the main branch when it ends, finished or stopped partway; an interrupted run is resumed by running the skill again on the same ticket; a new ticket whose ID was taken on the main branch meanwhile gets the next free one when it merges
 - [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
   - without a ticket ID, lists the tickets that need refinement in `/pm-status`'s order and suggests the first one
   - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready_but_blocked`) once the user approves it
   - a ticket is ready when its problem and proposed behaviour are filled in, it lists acceptance criteria, and it has no open questions
   - adds and removes relationships between tickets on both sides at once (`scripts/relate.py`), refusing cycles
+  - writes in its own worktree and branch (`scripts/pm_run.py`), never in the main working tree, and squashes its changes into one commit on the main branch when it ends, finished or stopped partway; an interrupted run is resumed by running the skill again on the same ticket
 - [`pm-complete`](./skills/pm-complete/): marks a product ticket as done, unblocks dependents
   - for a question, records its outcome as a decision:
     - PDR: `product/decisions/pdrs/`
     - ADR: `product/decisions/adrs/`
+  - writes in its own worktree and branch (`scripts/pm_run.py`), never in the main working tree, and squashes its changes into one commit on the main branch when it ends, finished or stopped partway; an interrupted run is resumed by running the skill again on the same ticket; run by `/dev-implement`, it works in the implementation's worktree instead
 - [`pm-deprecate`](./skills/pm-deprecate/): marks a product ticket as deprecated, and potentially superseded by another feature
   - helps user to capture the rationale behind the deprecation of a previously implemented idea, in a `## Deprecation` section
   - links the replacement (an existing ticket, or a new one captured on the spot) with `supersedes` / `superseded_by`
   - reviews each ticket it was blocking: move the link to the replacement, drop it, or deprecate that ticket too
   - deprecates a bug at any of its statuses (`reported`, `debugging`, `understood`)
+  - writes in its own worktree and branch (`scripts/pm_run.py`), never in the main working tree, and squashes its changes into one commit on the main branch when it ends, finished or stopped partway; an interrupted run is resumed by running the skill again on the same ticket
 - [`pm-lint`](./skills/pm-lint/): checks integrity of product-related files:
   - ensure in-file titles are aligned with the file names (tickets and decisions)
   - detect tickets or decisions with the same ID
@@ -38,10 +43,12 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - check acceptance criterion IDs: missing, duplicated, or with another ticket's prefix
   - switch tickets between `ready` and `ready_but_blocked` as their blockers change
   - accepts bug tickets: `B` IDs and the bug statuses (`reported`, `debugging`, `understood`); a bug has no Problem section or acceptance criteria, and neither is reported
+  - checks from the main working tree; the fixes it writes go in its own worktree and branch (`scripts/pm_run.py`), squashed into one commit on the main branch at the end
 - [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
   - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
   - reports everything first, then fixes findings one by one once the user confirms
+  - the fixes it writes go in its own worktree and branch (`scripts/pm_run.py`), squashed into one commit on the main branch at the end
 
 Development skills (`dev-`), which implement product tickets through the [implementation loop](#implementation-ticket-lifecycle), and investigate bugs:
 
@@ -50,6 +57,7 @@ Development skills (`dev-`), which implement product tickets through the [implem
   - finds why the behaviour diverges from what's expected, without fixing the code, and writes the divergence and its cause in the bug's Findings
   - creates the fix ticket with the user: a feature ticket for a user-visible divergence, a technical ticket for a non-functional one, linked to the bug through `related_to` on both tickets
   - ends the bug at `understood`, its final status: the fix ticket goes through `/pm-refine` and `/dev-implement`, and the bug stays as a record for later analysis
+  - writes in its own worktree and branch (`scripts/pm_run.py`), never in the main working tree, and squashes its changes into one commit on the main branch when it ends, finished or stopped partway; an interrupted run is resumed by running the skill again on the same ticket
 - [`dev-implement`](./skills/dev-implement/): the orchestrating skill: implements the next ready ticket, or resumes one (`/dev-implement <ID>`)
   - picks the ready feature or technical ticket that unblocks the most open work, then the oldest (questions are answered by people, and bugs are investigated with `/dev-debug`: it never picks either), and claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
   - gives it its own worktree, branch and implementation ticket, then runs the steps below one after another; it never implements the ticket itself

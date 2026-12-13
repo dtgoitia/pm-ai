@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report the product tickets that are ready, in progress, blocked and that need refinement.
+"""Report the product tickets that are ready, in progress, blocked and that need refinement, and the PM runs.
 
 Tickets are grouped by their `status` field as written; tickets with any other
 status (done, deprecated) are left out, as are files with no `id`. The script never writes files: stale `ready` / `ready_but_blocked`
@@ -17,6 +17,9 @@ Prints JSON:
   needs_refinement
                `idea` and `clarifying` tickets of any type, with their
                `status`, in the same order as `ready` and with `unblocks`
+  pm_runs      every PM worktree (F-0025), oldest first: `ticket` (null until
+               known), `skill`, `worktree`, `branch` and `created_at`; each is
+               a run going on in another session or one that was interrupted
 """
 
 import argparse
@@ -27,6 +30,8 @@ from pathlib import Path
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_graph import Graph  # noqa: E402
+from pm_implementations import Refused  # noqa: E402
+from pm_run import runs  # noqa: E402
 from pm_tickets import BUG_STATUSES, Ticket, load_tickets  # noqa: E402
 from sync_ready_status import BLOCKED, READY  # noqa: E402
 
@@ -54,7 +59,15 @@ def status_report(product_dir: Path) -> dict:
                      for i in sorted(with_status(REPORTED), key=graph.rank_key)],
         "needs_refinement": [entry(i, status=i.status, unblocks=graph.unblocks(i.id))
                              for i in graph.needs_refinement()],
+        "pm_runs": pm_runs(product_dir),
     }
+
+
+def pm_runs(product_dir: Path) -> list[dict]:
+    try:
+        return runs(product_dir.resolve())
+    except Refused:  # not in a git repository: no worktrees
+        return []
 
 
 def main() -> int:

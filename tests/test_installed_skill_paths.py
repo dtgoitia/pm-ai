@@ -170,3 +170,21 @@ def test_loop_runs_from_symlinked_skill(installed, product, write_ticket):
     result = run_installed(installed, product, "dev-implement", "loop.py", "--help")
 
     assert result.returncode == 0, result.stderr
+
+
+PM_RUN_SKILLS = ["pm-capture", "pm-refine", "pm-complete", "pm-deprecate", "dev-debug", "pm-lint", "pm-semantic-lint"]
+
+
+@pytest.mark.parametrize("skill", PM_RUN_SKILLS)
+def test_F_0025_8_pm_run_wrapper_runs_from_symlinked_skill(installed, tmp_path, skill):
+    repo = tmp_path / "project"
+    (repo / "product" / "tickets").mkdir(parents=True)
+    for args in (["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "T"],
+                 ["commit", "-q", "--allow-empty", "-m", "base"]):
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+    result = subprocess.run([sys.executable, str(installed / skill / "scripts" / "pm_run.py"), "list"],
+                            capture_output=True, text=True, check=False, cwd=repo)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "[]"

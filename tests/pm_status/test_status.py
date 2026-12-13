@@ -33,7 +33,8 @@ def ticket(write_ticket, ticket_id, status="ready", **fields):
 
 
 def test_empty_product(run):
-    assert report(run) == {"ready": [], "in_progress": [], "blocked": [], "to_debug": [], "needs_refinement": []}
+    assert report(run) == {"ready": [], "in_progress": [], "blocked": [], "to_debug": [], "needs_refinement": [],
+                           "pm_runs": []}
 
 
 def test_groups_tickets_by_status(write_ticket, run):
@@ -245,3 +246,28 @@ def test_F_0023_8_skill_shows_to_debug():
 
     assert "**To debug**" in text
     assert "/dev-debug" in text
+
+
+# --- PM runs (F-0025) -------------------------------------------------------------
+
+
+def test_F_0025_4_lists_every_pm_run_with_its_ticket_skill_and_path(tmp_path, product, write_ticket, run):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    pm_run = Path(__file__).resolve().parents[2] / "scripts" / "pm_run.py"
+    repo = product.parent
+    ticket(write_ticket, "F-0001", "clarifying")
+    for args in (["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "T"],
+                 ["add", "-A"], ["commit", "-q", "-m", "base"]):
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+    for args in (["open", "refine", "F-0001"], ["open", "capture"]):
+        subprocess.run([sys.executable, str(pm_run), *args], check=True, capture_output=True, cwd=repo)
+
+    runs = report(run)["pm_runs"]
+
+    assert [(r["ticket"], r["skill"], r["worktree"]) for r in runs] == [
+        ("F-0001", "refine", str(repo / ".worktrees" / "pm-refine-1")),
+        (None, "capture", str(repo / ".worktrees" / "pm-capture-2")),
+    ]

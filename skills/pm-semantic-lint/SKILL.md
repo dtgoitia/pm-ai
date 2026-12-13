@@ -39,17 +39,33 @@ Finds inconsistencies in the *content* of the product files. `/pm-lint` checks s
 
 4. **Report.** List every finding before fixing anything, grouped by kind, most serious first. For each one give the IDs and titles involved, the quoted evidence and a one-line explanation. If nothing was found, say so and stop.
 
-5. **Fix with the user.** Go through the findings one at a time. Propose a fix and apply it only once the user confirms; the user may also skip a finding. Typical fixes:
+5. **Open a run.** From the project root:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py open semantic-lint
+   ```
+
+   It prints JSON with the `worktree` this run writes in, on its own branch: `cd` there, and run every later script and edit from it, never in the project root, so the main working tree stays clean (F-0025). `"resumed": true` means an interrupted run on that ticket was reopened, with its changes. `"nested": true` means you're already in an isolated worktree (an implementation worktree, or another skill's run): keep working there, and don't close the run at the end. Open it only once the user confirms a first fix: if nothing is fixed, open no run.
+
+6. **Fix with the user.** Go through the findings one at a time. Propose a fix and apply it only once the user confirms; the user may also skip a finding. Typical fixes:
    - edit a ticket's body to remove the contradiction (never edit a decision's outcome: if a decision is wrong, capture a new `question` with `/pm-capture`)
    - add a missing relationship, always on both sides (`blocks` + `blocked_by`, `supersedes` + `superseded_by`, `related_to` on each ticket)
    - mark a duplicate as `deprecated`, with `superseded_by` pointing at the ticket that replaces it (and `supersedes` on that ticket)
    - capture an open question with `/pm-capture` when the right answer needs a decision, and link it with `blocks` to the tickets it holds up
 
-6. **Tidy up.** If any fix changed a title, `blocks`, `blocked_by` or a status, run the deterministic follow-ups:
+7. **Tidy up.** If any fix changed a title, `blocks`, `blocked_by` or a status, run the deterministic follow-ups:
 
    ```bash
    python3 <skill-base-dir>/../pm-lint/scripts/sync_slugs.py
    python3 <skill-base-dir>/scripts/sync_ready_status.py
    ```
 
-   Then summarize what was found, what was fixed and what was skipped.
+8. **Close the run**, if you opened one, whether the skill finished or the user stopped it partway, unless `open` printed `"nested": true`:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py close
+   ```
+
+   It commits the run's changes as one commit on the main branch (pass `--message "<text>"` to word it), gives a ticket or decision it created whose ID was taken on the main branch meanwhile the next free one (listed in `renumbered`: use the new ID from then on), and removes the worktree and its branch. Then `cd` back to the project root. If it refuses (a merge conflict, or uncommitted changes in the main working tree), tell the user why: the worktree is kept, and `/pm-status` lists it.
+
+9. **Summarize** what was found, what was fixed and what was skipped.

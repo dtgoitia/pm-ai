@@ -30,7 +30,15 @@ Guides the user to turn a raw idea into a new product ticket file in `product/ti
 
 3. **Pick a title.** Propose a short, descriptive title to the user, and allow the user adjust it or accept it.
 
-4. **Generate the ID.** Run the bundled script (path relative to this skill's base directory) from the project root:
+4. **Open a run.** From the project root:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py open capture
+   ```
+
+   It prints JSON with the `worktree` this run writes in, on its own branch: `cd` there, and run every later script and edit from it, never in the project root, so the main working tree stays clean (F-0025). `"resumed": true` means an interrupted run on that ticket was reopened, with its changes. `"nested": true` means you're already in an isolated worktree (an implementation worktree, or another skill's run): keep working there, and don't close the run at the end.
+
+5. **Generate the ID.** Run the bundled script (path relative to this skill's base directory) from the run's worktree:
 
    ```bash
    python3 <skill-base-dir>/scripts/next_id.py <feature|technical|question|bug> --title "<title>"
@@ -38,7 +46,13 @@ Guides the user to turn a raw idea into a new product ticket file in `product/ti
 
    It prints the next free ID (e.g. `F-0003`) on the first line and the ticket file name (e.g. `F-0003-export-reports-as-csv.md`) on the second. Pass `--product-dir <path>` if the product directory isn't `./product`. If it reports that `product/` doesn't exist, suggest running `/pm-init` first.
 
-5. **Create the ticket.** Read the template and write it to `product/tickets/<file name printed by the script>` — use it verbatim, since `/pm-lint` renames files that don't match it:
+   Record the ticket as the run's, so an interrupted capture can be found and resumed by its ID:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py ticket <ID>
+   ```
+
+6. **Create the ticket.** Read the template and write it to `product/tickets/<file name printed by the script>` — use it verbatim, since `/pm-lint` renames files that don't match it:
    - a bug: `<skill-base-dir>/templates/bug.md`, which already has `type: bug` and `status: reported` (a bug starts at `reported`, not `idea`), and the sections Steps to reproduce, Expected vs. actual behaviour, Findings, Open questions and Notes / history. Leave Findings empty: `/dev-debug` writes it.
    - any other type: `<skill-base-dir>/templates/ticket.md`, with `type` set to the confirmed type and `status: idea`.
 
@@ -56,4 +70,12 @@ Guides the user to turn a raw idea into a new product ticket file in `product/ti
 
    It gives each criterion of a feature or technical ticket an ID (`- [ ] <ID>-<n>: …`); question tickets are left alone.
 
-6. **Confirm.** Tell the user the ticket's ID and file path. For a bug, suggest `/dev-debug <ID>` as the next step.
+7. **Close the run**, whether the skill finished or the user stopped it partway, unless `open` printed `"nested": true`:
+
+   ```bash
+   python3 <skill-base-dir>/scripts/pm_run.py close
+   ```
+
+   It commits the run's changes as one commit on the main branch (pass `--message "<text>"` to word it), gives a ticket or decision it created whose ID was taken on the main branch meanwhile the next free one (listed in `renumbered`: use the new ID from then on), and removes the worktree and its branch. Then `cd` back to the project root. If it refuses (a merge conflict, or uncommitted changes in the main working tree), tell the user why: the worktree is kept, and `/pm-status` lists it.
+
+8. **Confirm.** Tell the user the ticket's ID (the new one if `close` renumbered it) and file path. For a bug, suggest `/dev-debug <ID>` as the next step.

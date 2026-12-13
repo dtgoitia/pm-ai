@@ -9,36 +9,14 @@ result never collides with an existing ticket.
 """
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
-from pm_common import slugify  # noqa: E402
+from pm_common import slugify, used_numbers  # noqa: E402
 
 PREFIXES = {"feature": "F", "technical": "T", "question": "Q", "bug": "B"}
-ID_RE = re.compile(r"\b([FTQB])-(\d{4,})\b")
-FRONTMATTER_ID_RE = re.compile(r"^id:\s*([FTQB])-(\d{4,})\s*$", re.MULTILINE)
-
-
-def used_numbers(product_dir: Path, prefix: str) -> set[int]:
-    numbers: set[int] = set()
-    for path in product_dir.rglob("*"):
-        if not path.is_file():
-            continue
-        for p, n in ID_RE.findall(path.name):
-            if p == prefix:
-                numbers.add(int(n))
-        if path.suffix == ".md":
-            try:
-                text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
-                continue
-            for p, n in FRONTMATTER_ID_RE.findall(text):
-                if p == prefix:
-                    numbers.add(int(n))
-    return numbers
 
 
 def main() -> int:
