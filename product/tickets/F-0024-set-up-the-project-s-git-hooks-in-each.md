@@ -4,7 +4,7 @@ title: Set up the project's git hooks in each implementation worktree
 type: feature
 status: idea
 created_at: 2026-12-13T15:03:43+01:00
-related_to: [F-0022]
+related_to: [F-0022, F-0025]
 blocks: []
 blocked_by: []
 supersedes: []
