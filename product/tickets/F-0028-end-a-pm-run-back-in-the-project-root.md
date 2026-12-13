@@ -2,7 +2,7 @@
 id: F-0028
 title: End a PM run back in the project root
 type: feature
-status: ready
+status: in_progress
 created_at: 2026-12-13T22:57:02+01:00
 related_to: [B-0002]
 blocks: []
