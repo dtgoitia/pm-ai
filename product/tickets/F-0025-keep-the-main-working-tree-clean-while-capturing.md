@@ -2,7 +2,7 @@
 id: F-0025
 title: Keep the main working tree clean while capturing and refining tickets
 type: feature
-status: ready
+status: in_progress
 created_at: 2026-12-13T21:48:47+01:00
 related_to: [B-0001, F-0024]
 blocks: []
