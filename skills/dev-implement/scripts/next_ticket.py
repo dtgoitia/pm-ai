@@ -4,7 +4,8 @@
 Candidates are features and technical tickets whose status is `ready` (or a
 stale `ready_but_blocked`) and whose blockers, declared on either side
 (`blocked_by` / `blocks`), are all done or deprecated. Questions are never
-picked: people answer them (see /pm-complete).
+picked: people answer them (see /pm-complete). Bugs are never picked either:
+/dev-debug investigates them, and their fix tickets are picked instead.
 
 The candidate that unblocks the most open tickets, directly or transitively,
 wins. Ties go to the oldest `created_at`, then the lowest ID. A lock on the

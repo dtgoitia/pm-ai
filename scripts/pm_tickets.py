@@ -6,12 +6,14 @@ from pathlib import Path
 
 from pm_common import slugify  # noqa: F401  (re-exported for skill scripts)
 
-ID_RE = re.compile(r"^([FTQ]-\d{4,})(?=-|\.md$)")
+ID_RE = re.compile(r"^([FTQB]-\d{4,})(?=-|\.md$)")
 DECISION_ID_RE = re.compile(r"^((?:PDR|ADR)-\d{4,})(?=-|\.md$)")
 # Where each kind of decision lives, relative to <product_dir>/decisions/.
 DECISION_DIRS = {"PDR": "pdrs", "ADR": "adrs"}
-ANY_ID_RE = re.compile(r"\b[FTQ]-\d{4,}\b")
+ANY_ID_RE = re.compile(r"\b[FTQB]-\d{4,}\b")
 RELATION_FIELDS = ("related_to", "blocks", "blocked_by", "supersedes", "superseded_by")
+# The statuses a bug ticket goes through (F-0023); `understood` is its final one.
+BUG_STATUSES = ("reported", "debugging", "understood")
 
 
 def _scalar(value: str) -> str:

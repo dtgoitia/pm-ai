@@ -2,7 +2,7 @@
 """Print the next available ticket ID for a given ticket type.
 
 IDs have the format X-nnnn, where X is the type prefix (F=feature,
-T=technical, Q=question) and nnnn is a zero-padded counter that is
+T=technical, Q=question, B=bug) and nnnn is a zero-padded counter that is
 independent per prefix. Every file under the product directory is scanned,
 matching IDs both in file names and in frontmatter `id:` fields, so the
 result never collides with an existing ticket.
@@ -17,9 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_common import slugify  # noqa: E402
 
-PREFIXES = {"feature": "F", "technical": "T", "question": "Q"}
-ID_RE = re.compile(r"\b([FTQ])-(\d{4,})\b")
-FRONTMATTER_ID_RE = re.compile(r"^id:\s*([FTQ])-(\d{4,})\s*$", re.MULTILINE)
+PREFIXES = {"feature": "F", "technical": "T", "question": "Q", "bug": "B"}
+ID_RE = re.compile(r"\b([FTQB])-(\d{4,})\b")
+FRONTMATTER_ID_RE = re.compile(r"^id:\s*([FTQB])-(\d{4,})\s*$", re.MULTILINE)
 
 
 def used_numbers(product_dir: Path, prefix: str) -> set[int]:

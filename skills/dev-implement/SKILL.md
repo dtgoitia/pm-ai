@@ -19,7 +19,7 @@ The orchestrating skill of the implementation loop (PDR-0010, PDR-0011, PDR-0012
      python3 <skill-base-dir>/scripts/next_ticket.py
      ```
 
-     It prints JSON and, if it picked a ticket, has already set its `status: in_progress`. Never choose or claim a ticket by hand: the script picks the ready feature or technical ticket that unblocks the most open work (then the oldest, then the lowest ID), and never a question. If `picked` is `null`, say why from `waiting` (tickets held up by open blockers; name them, especially questions) and `ready_questions` (questions waiting for an answer, recorded with `/pm-complete`), or suggest `/pm-refine` or `/pm-capture` if both are empty, and stop. Add `--dry-run` to only see what would be picked.
+     It prints JSON and, if it picked a ticket, has already set its `status: in_progress`. Never choose or claim a ticket by hand: the script picks the ready feature or technical ticket that unblocks the most open work (then the oldest, then the lowest ID), and never a question or a bug (bugs are investigated with `/dev-debug`, and their fix tickets are picked instead). If `picked` is `null`, say why from `waiting` (tickets held up by open blockers; name them, especially questions) and `ready_questions` (questions waiting for an answer, recorded with `/pm-complete`), or suggest `/pm-refine` or `/pm-capture` if both are empty, and stop. Add `--dry-run` to only see what would be picked.
 
      Then create its worktree and implementation ticket:
 

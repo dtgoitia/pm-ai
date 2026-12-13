@@ -17,7 +17,7 @@ Marks a ticket in `product/tickets/` as `deprecated`, records the rationale, and
    python3 <skill-base-dir>/scripts/deprecate_ticket.py check <ID>
    ```
 
-   It prints the ticket's `status`, the tickets already replacing it (`superseded_by`) and its open `dependents` (tickets it blocks) as JSON. A ticket that is already `deprecated` can't be deprecated again: stop. Any other status is fine: a `done` ticket is being retired, anything else is being dropped before it shipped. Say which one it is.
+   It prints the ticket's `status`, the tickets already replacing it (`superseded_by`) and its open `dependents` (tickets it blocks) as JSON. A ticket that is already `deprecated` can't be deprecated again: stop. Any other status is fine: a `done` ticket is being retired, anything else is being dropped before it shipped. Say which one it is. A bug (`B-nnnn`) can be deprecated at any of its statuses (`reported`, `debugging`, `understood`) too, e.g. when it can't be reproduced or turned out not to be a bug.
 
 3. **Capture the rationale.** Ask the user, if it isn't clear from the conversation:
    - **why** it is deprecated (what changed: user needs, cost, a better approach, a decision)

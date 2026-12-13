@@ -5,7 +5,7 @@ description: Check product ticket and decision files for corruption — duplicat
 
 # pm-lint
 
-Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in `product/decisions/pdrs/`, ADRs in `product/decisions/adrs/`) and in the implementation tickets (`product/implementations/`). Run the bundled scripts (paths relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`.
+Detects inconsistencies in `product/tickets/`, in the decision records (PDRs in `product/decisions/pdrs/`, ADRs in `product/decisions/adrs/`) and in the implementation tickets (`product/implementations/`). Bug tickets (`B-nnnn`, statuses `reported`, `debugging`, `understood`) are checked like any other ticket; they have no Problem section and no acceptance criteria, and neither is reported. Run the bundled scripts (paths relative to this skill's base directory) from the project root; pass `--product-dir <path>` if the product directory isn't `./product`.
 
 ## Steps
 

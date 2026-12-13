@@ -33,7 +33,7 @@ def ticket(write_ticket, ticket_id, status="ready", **fields):
 
 
 def test_empty_product(run):
-    assert report(run) == {"ready": [], "in_progress": [], "blocked": [], "needs_refinement": []}
+    assert report(run) == {"ready": [], "in_progress": [], "blocked": [], "to_debug": [], "needs_refinement": []}
 
 
 def test_groups_tickets_by_status(write_ticket, run):
@@ -189,3 +189,59 @@ def test_f0020_2_needs_refinement_is_in_pick_order_with_what_each_unblocks(write
 
     assert ids(entries) == ["F-0002", "F-0001"]
     assert [e["unblocks"] for e in entries] == [["F-0003"], []]
+
+
+# --- bugs (F-0023-8) ---------------------------------------------------------------
+# /pm-status lists `reported` bugs in a section of their own, in the PDR-0004 order,
+# and lists `debugging` bugs under In progress.
+
+
+def bug(write_ticket, ticket_id, status="reported", **fields):
+    return write_ticket(f"{ticket_id}-x.md", id=ticket_id, title=f"title {ticket_id}", type="bug", status=status,
+                        **fields)
+
+
+def test_F_0023_8_reported_bugs_are_to_debug(write_ticket, run):
+    path = bug(write_ticket, "B-0001", created_at="2026-01-01T00:00:00+00:00")
+
+    result = report(run)
+
+    assert result["to_debug"] == [
+        {"id": "B-0001", "title": "title B-0001", "type": "bug", "path": str(path), "unblocks": []}
+    ]
+    assert result["ready"] == result["in_progress"] == result["blocked"] == result["needs_refinement"] == []
+
+
+def test_F_0023_8_to_debug_in_pick_order(write_ticket, run):
+    bug(write_ticket, "B-0001", created_at="2026-03-01T00:00:00+00:00")
+    bug(write_ticket, "B-0002", created_at="2026-01-01T00:00:00+00:00")
+    bug(write_ticket, "B-0003", created_at="2026-05-01T00:00:00+00:00", blocks=["F-0001"])
+    ticket(write_ticket, "F-0001", status="ready_but_blocked", blocked_by=["B-0003"])
+
+    assert ids(report(run)["to_debug"]) == ["B-0003", "B-0002", "B-0001"]
+
+
+def test_F_0023_8_debugging_bugs_are_in_progress(write_ticket, run):
+    ticket(write_ticket, "F-0001", status="in_progress")
+    bug(write_ticket, "B-0001", status="debugging")
+
+    result = report(run)
+
+    assert ids(result["in_progress"]) == ["B-0001", "F-0001"]
+    assert result["to_debug"] == []
+
+
+def test_F_0023_8_understood_bugs_are_left_out(write_ticket, run):
+    bug(write_ticket, "B-0001", status="understood")
+
+    result = report(run)
+
+    assert all(entries == [] for entries in result.values())
+
+
+def test_F_0023_8_skill_shows_to_debug():
+    skill = __import__("pathlib").Path(__file__).resolve().parents[2] / "skills" / "pm-status" / "SKILL.md"
+    text = skill.read_text(encoding="utf-8")
+
+    assert "**To debug**" in text
+    assert "/dev-debug" in text

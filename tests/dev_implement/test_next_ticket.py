@@ -286,3 +286,24 @@ def test_missing_tickets_directory(run, product):
 
     assert result.returncode == 2
     assert "tickets directory not found" in result.stderr
+
+
+# --- bugs (F-0023-7: /dev-implement never picks a bug ticket) ------------------
+
+
+@pytest.mark.parametrize("status", ["ready", "ready_but_blocked", "reported", "debugging"])
+def test_F_0023_7_never_picks_a_bug(run, write_ticket, status):
+    bug = write_ticket("B-0001-x.md", id="B-0001", title="a bug", type="bug", status=status,
+                       created_at="2026-01-01T00:00:00+00:00")
+    before = bug.read_text()
+
+    assert picked_id(run) is None
+    assert bug.read_text() == before
+
+
+def test_F_0023_7_picks_the_feature_not_the_older_bug(run, write_ticket):
+    write_ticket("B-0001-x.md", id="B-0001", title="a bug", type="bug", status="ready",
+                 created_at="2026-01-01T00:00:00+00:00", blocks=["F-0002"])
+    feature(write_ticket, "F-0001", created_at="2026-06-01T00:00:00+00:00")
+
+    assert picked_id(run) == "F-0001"

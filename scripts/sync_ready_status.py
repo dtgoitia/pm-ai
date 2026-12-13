@@ -18,7 +18,8 @@ from pathlib import Path
 from pm_tickets import Ticket, load_tickets, set_field
 
 READY, BLOCKED = "ready", "ready_but_blocked"
-CLOSED = {"done", "deprecated"}
+# `understood` is a bug's final status (F-0023).
+CLOSED = {"done", "deprecated", "understood"}
 
 
 def blockers_of(tickets: list[Ticket]) -> dict[str, set[str]]:

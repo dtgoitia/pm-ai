@@ -301,3 +301,28 @@ def test_only_list_fields_change_and_block_lists_become_inline(write_ticket, run
     run(SCRIPT, "unlink", "F-0002", "F-0001")
 
     assert b.read_text() == text.replace("blocked_by:\n  - F-0001\n", "blocked_by: []\n", 1)
+
+
+# --- bugs (F-0023-9: /pm-deprecate can deprecate a bug ticket at any status) ---------------
+
+
+@pytest.mark.parametrize("status", ["reported", "debugging", "understood"])
+def test_F_0023_9_deprecates_a_bug_at_any_status(write_ticket, run, status):
+    bug = write_ticket("B-0001-x.md", id="B-0001", title="a bug", type="bug", status=status,
+                       related_to=["F-0001"])
+    ticket(write_ticket, "F-0001", status="idea", related_to=["B-0001"])
+
+    result = deprecate(run, "B-0001")
+
+    assert result.returncode == 0, result.stderr
+    assert fm(bug)["status"] == "deprecated"
+    assert fm(bug)["deprecated_at"] == NOW
+
+
+def test_F_0023_9_check_reports_a_bug(write_ticket, run):
+    write_ticket("B-0001-x.md", id="B-0001", title="a bug", type="bug", status="debugging")
+
+    result = run(SCRIPT, "check", "B-0001")
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["status"] == "debugging"

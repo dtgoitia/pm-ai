@@ -9,9 +9,11 @@ Prints JSON:
   ready        `ready` tickets, in the order /dev-implement picks them (most open work
                unblocked first, then oldest `created_at`, then lowest ID), with
                `unblocks`: the open tickets they unblock, directly or transitively
-  in_progress  `in_progress` tickets, by ID
+  in_progress  `in_progress` tickets and `debugging` bugs, by ID
   blocked      `ready_but_blocked` tickets, by ID, with `open_blockers`
                (id, title, type, status; unknown IDs have null fields)
+  to_debug     `reported` bugs, in the same order as `ready` and with `unblocks`:
+               the first one is the next to investigate with /dev-debug
   needs_refinement
                `idea` and `clarifying` tickets of any type, with their
                `status`, in the same order as `ready` and with `unblocks`
@@ -25,10 +27,11 @@ from pathlib import Path
 # Shared helpers live in the repo's top-level scripts/ directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 from pm_graph import Graph  # noqa: E402
-from pm_tickets import Ticket, load_tickets  # noqa: E402
+from pm_tickets import BUG_STATUSES, Ticket, load_tickets  # noqa: E402
 from sync_ready_status import BLOCKED, READY  # noqa: E402
 
 IN_PROGRESS = "in_progress"
+REPORTED, DEBUGGING, _ = BUG_STATUSES
 
 
 def entry(ticket: Ticket, **extra) -> dict:
@@ -38,15 +41,17 @@ def entry(ticket: Ticket, **extra) -> dict:
 def status_report(product_dir: Path) -> dict:
     graph = Graph(load_tickets(product_dir))
 
-    def with_status(status: str) -> list[Ticket]:
-        return sorted((i for i in graph.by_id.values() if i.status == status), key=lambda i: i.id)
+    def with_status(*statuses: str) -> list[Ticket]:
+        return sorted((i for i in graph.by_id.values() if i.status in statuses), key=lambda i: i.id)
 
     return {
         "ready": [entry(i, unblocks=graph.unblocks(i.id))
                   for i in sorted(with_status(READY), key=graph.rank_key)],
-        "in_progress": [entry(i) for i in with_status(IN_PROGRESS)],
+        "in_progress": [entry(i) for i in with_status(IN_PROGRESS, DEBUGGING)],
         "blocked": [entry(i, open_blockers=[graph.describe(b) for b in graph.open_blockers(i.id)])
                     for i in with_status(BLOCKED)],
+        "to_debug": [entry(i, unblocks=graph.unblocks(i.id))
+                     for i in sorted(with_status(REPORTED), key=graph.rank_key)],
         "needs_refinement": [entry(i, status=i.status, unblocks=graph.unblocks(i.id))
                              for i in graph.needs_refinement()],
     }

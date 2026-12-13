@@ -7,11 +7,13 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
 ## Skills
 
 - [`pm-init`](./skills/pm-init/): scaffolds product-related directories in an existing repository
-- [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress, blocked and still needs refinement
+- [`pm-status`](./skills/pm-status/): shows the user what is ready to be picked up, in progress, blocked, waiting to be debugged and still needs refinement
   - lists ready tickets in the order `/dev-implement` picks them, and blocked tickets with their open blockers
+  - a "To debug" section lists the `reported` bugs in the same order, so the first one is the next to investigate with `/dev-debug`; `debugging` bugs are listed under "In progress"
   - groups tickets by their `status` as written and never changes files: stale statuses are `/pm-lint`'s concern
   - a "Needs refinement" section lists the `idea` and `clarifying` tickets in the same order, so the first one is the one whose refinement gets the most work ready; when nothing is ready or in progress, it suggests refining that one
 - [`pm-capture`](./skills/pm-capture/): guides the user to capture a new product ticket
+  - captures a bug as a `B-nnnn` ticket at `reported`, from its own template (`templates/bug.md`); every other type starts at `idea`
 - [`pm-refine`](./skills/pm-refine/): guides the user to clarify and refine a new product ticket requirements
   - without a ticket ID, lists the tickets that need refinement in `/pm-status`'s order and suggests the first one
   - moves the ticket from `idea` to `clarifying`, then to `ready` (or `ready_but_blocked`) once the user approves it
@@ -25,6 +27,7 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - helps user to capture the rationale behind the deprecation of a previously implemented idea, in a `## Deprecation` section
   - links the replacement (an existing ticket, or a new one captured on the spot) with `supersedes` / `superseded_by`
   - reviews each ticket it was blocking: move the link to the replacement, drop it, or deprecate that ticket too
+  - deprecates a bug at any of its statuses (`reported`, `debugging`, `understood`)
 - [`pm-lint`](./skills/pm-lint/): checks integrity of product-related files:
   - ensure in-file titles are aligned with the file names (tickets and decisions)
   - detect tickets or decisions with the same ID
@@ -34,15 +37,21 @@ This repository is aimed to be installed as user-level agent-skills, and be comp
   - check implementation tickets: product ticket, file name, status and failure counts
   - check acceptance criterion IDs: missing, duplicated, or with another ticket's prefix
   - switch tickets between `ready` and `ready_but_blocked` as their blockers change
+  - accepts bug tickets: `B` IDs and the bug statuses (`reported`, `debugging`, `understood`); a bug has no Problem section or acceptance criteria, and neither is reported
 - [`pm-semantic-lint`](./skills/pm-semantic-lint/): heavy duty check that finds contradictory tickets by inspecting their body
   - reads the vision, every ticket (whatever its status) and every decision; token-heavy, unlike the local `pm-lint` scripts
   - finds contradictions, duplicates, missing relationships and stale references, quoting the evidence
   - reports everything first, then fixes findings one by one once the user confirms
 
-Development skills (`dev-`), which implement product tickets through the [implementation loop](#implementation-ticket-lifecycle):
+Development skills (`dev-`), which implement product tickets through the [implementation loop](#implementation-ticket-lifecycle), and investigate bugs:
 
+- [`dev-debug`](./skills/dev-debug/): investigates a bug ticket (`/dev-debug <ID>`); it isn't a step of the implementation loop
+  - moves a `reported` bug to `debugging` (or resumes a `debugging` one), and refuses any other status
+  - finds why the behaviour diverges from what's expected, without fixing the code, and writes the divergence and its cause in the bug's Findings
+  - creates the fix ticket with the user: a feature ticket for a user-visible divergence, a technical ticket for a non-functional one, linked to the bug through `related_to` on both tickets
+  - ends the bug at `understood`, its final status: the fix ticket goes through `/pm-refine` and `/dev-implement`, and the bug stays as a record for later analysis
 - [`dev-implement`](./skills/dev-implement/): the orchestrating skill: implements the next ready ticket, or resumes one (`/dev-implement <ID>`)
-  - picks the ready feature or technical ticket that unblocks the most open work, then the oldest (questions are answered by people), and claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
+  - picks the ready feature or technical ticket that unblocks the most open work, then the oldest (questions are answered by people, and bugs are investigated with `/dev-debug`: it never picks either), and claims it by moving it to `in_progress`, so concurrent agents never pick the same ticket
   - gives it its own worktree, branch and implementation ticket, then runs the steps below one after another; it never implements the ticket itself
   - decides the next step after each verification: "No errors found" moves on; errors loop back to task up (implementation) or design (product); a verification failing 3 times in a row stops the loop for the user
   - once both verifications pass, completes the ticket with `/pm-complete` (without asking again) and squashes the work into one commit on the main branch
@@ -89,6 +98,10 @@ Represents a product-related unit.
   - examples: "should support multi-tenant accounts?", "should exports be sync or async?", etc.
   - output: it produces a feature decision (PDR, Product Decision Record) or an technical decision (ADR, Architecture Decision Record)
 
+- bug: behaviour that diverges from what's expected (PDR-0013)
+  - examples: "saving crashes on an empty file", "export drops the last row", etc.
+  - output: it isn't implemented: `/dev-debug` writes the divergence and its cause in the bug's Findings, and creates the feature or technical ticket that fixes it, linked to the bug through `related_to`; the bug stays as a record of the divergence, so bugs can later be analysed together for patterns (e.g. a kind of bug that comes from this framework itself)
+
 ### Acceptance criteria
 
 The `## Acceptance criteria` section of a ticket is a checklist. In feature and technical tickets, each criterion has an ID: the ticket's ID and a number, right after the checkbox:
@@ -102,6 +115,8 @@ IDs are stable, so the checks of an implementation ticket can point at them: del
 
 ### Lifecycle
 
+Feature, technical and question tickets go through these statuses; bugs have [their own](#bug-ticket-lifecycle).
+
 1. `idea`: a vaguely captured thought or intent
 2. `clarifying`: a unit still in the process of being explored
 3. either:
@@ -112,6 +127,25 @@ IDs are stable, so the checks of an implementation ticket can point at them: del
 6. `deprecated`: the unit is no longer deployed
 
 `ready` and `ready_but_blocked` are derived from the blockers, so skills never pick between them by hand: they set either one and run `scripts/sync_ready_status.py`, which sets the right one deterministically. A blocker counts whether it is declared on the blocked ticket (`blocked_by`) or on the blocker (`blocks`).
+
+#### Bug ticket lifecycle
+
+A bug ticket (`B-nnnn`) has these sections: Steps to reproduce, Expected vs. actual behaviour, Findings, Open questions and Notes / history. It has no Problem, Proposed behaviour or Acceptance criteria section: Expected vs. actual already says what is wrong, and a bug is never implemented.
+
+1. `reported`: the bug is reported/captured (`/pm-capture`)
+2. `debugging`: the bug is being investigated (`/dev-debug`)
+3. `understood`: the bug's cause is understood and documented in its Findings, and the fix ticket exists (`/dev-debug`); its final status, even if the fix isn't built yet, so it counts as closed like `done`
+4. `deprecated`: from any status (`/pm-deprecate`), e.g. a bug that can't be reproduced
+
+```mermaid
+stateDiagram-v2
+  [*]        --> reported   : <code>/pm-capture</code>
+  reported   --> debugging  : <code>/dev-debug</code>
+  debugging  --> understood : <code>/dev-debug</code><br>findings written, fix ticket created
+  reported   --> deprecated : <code>/pm-deprecate</code>
+  debugging  --> deprecated : <code>/pm-deprecate</code>
+  understood --> deprecated : <code>/pm-deprecate</code>
+```
 
 #### Implementation ticket lifecycle
 
@@ -209,8 +243,8 @@ Each implementation attempt runs in its own git worktree, on its own development
 
 ### Frontmatter possible values
 
-- `type`: feature | technical | question
-- `status`: idea | clarifying | ready | ready_but_blocked | in_progress | done | deprecated
+- `type`: feature | technical | question | bug
+- `status`: idea | clarifying | ready | ready_but_blocked | in_progress | done | deprecated; bugs only: reported | debugging | understood (and deprecated)
 - `related_to`: IDs of other tickets
 - `blocks`: IDs of other tickets
 - `blocked_by`: IDs of other tickets
