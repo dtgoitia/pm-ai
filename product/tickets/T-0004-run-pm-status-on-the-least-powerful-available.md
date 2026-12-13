@@ -2,8 +2,9 @@
 id: T-0004
 title: Run pm-status on the least powerful available model
 type: technical
-status: in_progress
+status: done
 created_at: 2026-12-13T11:34:08+01:00
+completed_at: 2026-12-13T11:41:19+01:00
 related_to: []
 blocks: []
 blocked_by: []

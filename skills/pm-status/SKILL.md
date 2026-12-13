@@ -1,6 +1,7 @@
 ---
 name: pm-status
 description: Show which product tickets are ready to be picked up, in progress, blocked (and by what) and still need refinement. Read-only. Use when the user runs /pm-status or asks for the status of the product tickets, what's ready, what's being worked on, or what's blocked.
+model: claude-haiku-5-5
 ---
 
 # pm-status
