@@ -2,7 +2,7 @@
 id: F-0023
 title: Capture a bug as a ticket
 type: feature
-status: ready
+status: in_progress
 created_at: 2026-12-12T21:11:20+01:00
 related_to: [Q-0001]
 blocks: []
